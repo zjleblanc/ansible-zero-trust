@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03 — Make Vault JWT auth list-driven for policies and roles
+
+### Changed
+
+- `configure_jwt_auth` replaces flat static/dynamic JWT variables with `vault_jwt_policies` (name + paths/capabilities) and typed `vault_jwt_roles` (roles reference policies by name; dynamic roles carry `claim_mappings`)
+- Unified `vault_jwt_policy.hcl.j2` renders each policy’s paths with optional `JWT_ACCESSOR` / `[[ ]]` identity-template rewriting; removed the separate static and templated policy templates
+- Argument specs and Vault role README document the new lists and defaults
+- `pb_setup_vault_podman.yml` loops over `vault_setup_tasks` so install steps can be toggled without editing the task loop
+
 ## 2026-10-04 — Fix rootless Podman volume permissions and Ansible local tmp
 
 ### Fixed

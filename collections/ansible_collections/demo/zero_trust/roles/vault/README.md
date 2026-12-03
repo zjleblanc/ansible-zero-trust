@@ -156,16 +156,16 @@ How `configure_jwt_auth` uses these claims by default:
 
 | Claim / field | Vault usage |
 | --- | --- |
-| `sub` | `user_claim` for both JWT roles |
+| `sub` | `user_claim` for JWT roles |
 | `aud` | Must match `vault_jwt_bound_audiences` (defaults to `vault_addr`) |
-| `aap_controller_organization_name` | `bound_claims` for static and dynamic roles (default orgs: `Default`, `Autodotes`) |
+| `aap_controller_organization_name` | `bound_claims` on roles (default orgs via `vault_jwt_bound_claims_organization`: `Default`, `Autodotes`) |
 | `aap_controller_organization_name` → `org` | Dynamic role `claim_mappings` for templated secret paths |
 | `aap_controller_job_template_name` → `job_template` | Dynamic role `claim_mappings` (available for policy templates) |
 
-With the example claims above and default policies:
+With the example claims above and default `vault_jwt_policies` / `vault_jwt_roles`:
 
-- **Static role** (`aap-role-static`): grants read on `secret/data/aap/*` when the org is allowed
-- **Dynamic role** (`aap-role-dynamic`): grants read on `secret/data/aap/{{ identity.entity.aliases.<jwt-accessor>.metadata.org }}/*` — for org `Default`, that resolves under `secret/data/aap/Default/*`
+- **Static role** (`aap-role-static` → `aap-policy-static`): grants read on `secret/data/aap/*` when the org is allowed
+- **Dynamic role** (`aap-role-dynamic` → `aap-policy-dynamic`): grants read on `secret/data/aap/{{ identity.entity.aliases.<jwt-accessor>.metadata.org }}/*` — for org `Default`, that resolves under `secret/data/aap/Default/*`
 
 ---
 
@@ -221,7 +221,7 @@ ansible-playbook -i inventory/vault-k8s.example.yml playbooks/pb_setup_vault_k8s
 | `configure_host` | TLS cert/key copied (when sources set); firewalld opens `vault_port` (host installs) |
 | `install_podman` / `install_rpm` / `install_k8s` | Vault running; `vault_cli` / `vault_cli_addr` set (`install_k8s` also sets `vault_token` in dev mode) |
 | `init_vault` | Vault initialized (or existing init reloaded); unsealed; `{{ vault_storage_path }}/init_data.json` present; status printed (omit for k8s Helm chart dev mode) |
-| `configure_jwt_auth` | `jwt/` auth enabled; OIDC discovery configured; static and dynamic policies/roles created |
+| `configure_jwt_auth` | `jwt/` auth enabled; OIDC discovery configured; policies from `vault_jwt_policies` and roles from `vault_jwt_roles` created |
 | `configure_kv_engine` | KV v2 mounted at `secret/`; sample secrets seeded under `secret/data/aap/...` |
 | `configure_userpass_auth` | `userpass/` enabled; admin/user policies written; users from `files/vault_users.json` created; auto-generated passwords saved to `{{ vault_storage_path }}/userpass_credentials.json` when needed |
 
@@ -471,7 +471,7 @@ Writes initialization output to `{{ vault_storage_path }}/init_data.json` and se
 
 ### `configure_jwt_auth`
 
-Enable JWT auth for AAP OIDC workload identity with a static role/policy and a dynamic (templated) role/policy.
+Enable JWT auth for AAP OIDC workload identity. Policies are defined in `vault_jwt_policies` and attached to typed roles in `vault_jwt_roles`.
 
 | Option | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -481,15 +481,9 @@ Enable JWT auth for AAP OIDC workload identity with a static role/policy and a d
 | `vault_jwt_oidc_discovery_url` | `str` | yes | — | AAP OIDC discovery URL (AAP base URL with `/o` suffix) |
 | `vault_jwt_oidc_discovery_ca_pem` | `path` | no | — | Controller-side CA PEM for AAP TLS discovery |
 | `vault_jwt_bound_audiences` | `list` | no | `[vault_addr]` | Audiences accepted by JWT roles |
-| `vault_jwt_static_role_name` | `str` | no | `aap-role-static` | Static JWT role name |
-| `vault_jwt_static_policy_name` | `str` | no | `aap-policy-static` | Static policy name |
-| `vault_jwt_static_secret_path` | `str` | no | `secret/data/aap/*` | KV path granted read by the static policy |
-| `vault_jwt_static_bound_claims` | `dict` | no | org allow-list | `bound_claims` for the static role |
-| `vault_jwt_dynamic_role_name` | `str` | no | `aap-role-dynamic` | Dynamic JWT role name |
-| `vault_jwt_dynamic_policy_name` | `str` | no | `aap-policy-dynamic` | Templated policy name |
-| `vault_jwt_dynamic_bound_claims` | `dict` | no | org allow-list | `bound_claims` for the dynamic role |
-| `vault_jwt_dynamic_claim_mappings` | `dict` | no | org / job_template | JWT claim → metadata mappings |
-| `vault_jwt_dynamic_secret_path_template` | `str` | no | see defaults | Templated KV path (`JWT_ACCESSOR`, `[[ ]]` placeholders) |
+| `vault_jwt_bound_claims_organization` | `list` | no | `Default`, `Autodotes` | Org allow-list used by default role `bound_claims` |
+| `vault_jwt_policies` | `list` | no | static + dynamic sample | Policies to create; each entry has `name` and `paths` (`path`, optional `capabilities`). Paths may use `JWT_ACCESSOR` and `[[ ]]` identity-template placeholders |
+| `vault_jwt_roles` | `list` | no | static + dynamic sample | JWT roles to create; each entry has `type` (`static`\|`dynamic`), `role_name`, `policies` (policy names), `bound_claims`; dynamic roles also need `claim_mappings` |
 
 ```yaml
 - name: Configure JWT auth for AAP
@@ -498,6 +492,35 @@ Enable JWT auth for AAP OIDC workload identity with a static role/policy and a d
     tasks_from: configure_jwt_auth
   vars:
     vault_jwt_oidc_discovery_url: https://aap.example.com/o
+    vault_jwt_policies:
+      - name: aap-policy-static
+        paths:
+          - path: secret/data/aap/*
+            capabilities:
+              - read
+      - name: aap-policy-dynamic
+        paths:
+          - path: "secret/data/aap/[[identity.entity.aliases.JWT_ACCESSOR.metadata.org]]/*"
+            capabilities:
+              - read
+    vault_jwt_roles:
+      - type: static
+        role_name: aap-role-static
+        policies:
+          - aap-policy-static
+        bound_claims:
+          aap_controller_organization_name:
+            - Default
+      - type: dynamic
+        role_name: aap-role-dynamic
+        policies:
+          - aap-policy-dynamic
+        bound_claims:
+          aap_controller_organization_name:
+            - Default
+        claim_mappings:
+          aap_controller_organization_name: org
+          aap_controller_job_template_name: job_template
 ```
 
 ### `configure_kv_engine`

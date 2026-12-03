@@ -89,38 +89,6 @@
     argv: "{{ _vault_cli_stdin_argv + ['write', 'auth/jwt/config', '-'] }}"
     stdin: "{{ _vault_jwt_auth_config | to_json }}"
 
-- name: Write static Vault policy
-  become: "{{ _vault_cli_become }}"
-  become_user: "{{ _vault_cli_become_user if (_vault_cli_become_user | length > 0) else omit }}"
-  register: vault_static_policy_result
-  changed_when: vault_static_policy_result.rc == 0
-  no_log: "{{ vault_no_log | default(true) }}"
-  environment: "{{ _vault_cli_environment | combine({'VAULT_ADDR': vault_cli_addr, 'VAULT_TOKEN': vault_token}) }}"
-  ansible.builtin.command:
-    argv: "{{ _vault_cli_stdin_argv + ['policy', 'write', vault_jwt_static_policy_name, '-'] }}"
-    stdin: "{{ lookup('ansible.builtin.template', 'vault_static_policy.hcl.j2') }}"
-
-- name: Build static JWT role payload
-  ansible.builtin.set_fact:
-    _vault_jwt_static_role:
-      role_type: jwt
-      bound_audiences: "{{ vault_jwt_bound_audiences }}"
-      user_claim: sub
-      bound_claims: "{{ vault_jwt_static_bound_claims }}"
-      policies:
-        - "{{ vault_jwt_static_policy_name }}"
-
-- name: Create static JWT role
-  become: "{{ _vault_cli_become }}"
-  become_user: "{{ _vault_cli_become_user if (_vault_cli_become_user | length > 0) else omit }}"
-  register: vault_static_role_result
-  changed_when: vault_static_role_result.rc == 0
-  no_log: "{{ vault_no_log | default(true) }}"
-  environment: "{{ _vault_cli_environment | combine({'VAULT_ADDR': vault_cli_addr, 'VAULT_TOKEN': vault_token}) }}"
-  ansible.builtin.command:
-    argv: "{{ _vault_cli_stdin_argv + ['write', 'auth/jwt/role/' + vault_jwt_static_role_name, '-'] }}"
-    stdin: "{{ _vault_jwt_static_role | to_json }}"
-
 - name: Refresh Vault auth methods for JWT accessor
   become: "{{ _vault_cli_become }}"
   become_user: "{{ _vault_cli_become_user if (_vault_cli_become_user | length > 0) else omit }}"
@@ -136,35 +104,45 @@
   ansible.builtin.set_fact:
     vault_jwt_accessor: "{{ (vault_auth_list_for_accessor.stdout | from_json)['jwt/'].accessor }}"
 
-- name: Write dynamic Vault policy
+- name: Write Vault JWT policies
+  loop: "{{ vault_jwt_policies }}"
+  loop_control:
+    loop_var: _vault_jwt_policy
+    label: "{{ _vault_jwt_policy.name }}"
   become: "{{ _vault_cli_become }}"
   become_user: "{{ _vault_cli_become_user if (_vault_cli_become_user | length > 0) else omit }}"
-  register: vault_dynamic_policy_result
-  changed_when: vault_dynamic_policy_result.rc == 0
+  register: vault_jwt_policy_result
+  changed_when: vault_jwt_policy_result.rc == 0
   no_log: "{{ vault_no_log | default(true) }}"
   environment: "{{ _vault_cli_environment | combine({'VAULT_ADDR': vault_cli_addr, 'VAULT_TOKEN': vault_token}) }}"
   ansible.builtin.command:
-    argv: "{{ _vault_cli_stdin_argv + ['policy', 'write', vault_jwt_dynamic_policy_name, '-'] }}"
-    stdin: "{{ lookup('ansible.builtin.template', 'vault_templated_policy.hcl.j2') }}"
+    argv: "{{ _vault_cli_stdin_argv + ['policy', 'write', _vault_jwt_policy.name, '-'] }}"
+    stdin: "{{ lookup('ansible.builtin.template', 'vault_jwt_policy.hcl.j2') }}"
 
-- name: Build dynamic JWT role payload
-  ansible.builtin.set_fact:
-    _vault_jwt_dynamic_role:
+- name: Create Vault JWT roles
+  loop: "{{ vault_jwt_roles }}"
+  loop_control:
+    loop_var: _vault_jwt_role
+    label: "{{ _vault_jwt_role.role_name }}"
+  become: "{{ _vault_cli_become }}"
+  become_user: "{{ _vault_cli_become_user if (_vault_cli_become_user | length > 0) else omit }}"
+  register: vault_jwt_role_result
+  changed_when: vault_jwt_role_result.rc == 0
+  no_log: "{{ vault_no_log | default(true) }}"
+  environment: "{{ _vault_cli_environment | combine({'VAULT_ADDR': vault_cli_addr, 'VAULT_TOKEN': vault_token}) }}"
+  vars:
+    _vault_jwt_role_payload_base:
       role_type: jwt
       bound_audiences: "{{ vault_jwt_bound_audiences }}"
       user_claim: sub
-      bound_claims: "{{ vault_jwt_dynamic_bound_claims }}"
-      claim_mappings: "{{ vault_jwt_dynamic_claim_mappings }}"
-      policies:
-        - "{{ vault_jwt_dynamic_policy_name }}"
-
-- name: Create dynamic JWT role
-  become: "{{ _vault_cli_become }}"
-  become_user: "{{ _vault_cli_become_user if (_vault_cli_become_user | length > 0) else omit }}"
-  register: vault_dynamic_role_result
-  changed_when: vault_dynamic_role_result.rc == 0
-  no_log: "{{ vault_no_log | default(true) }}"
-  environment: "{{ _vault_cli_environment | combine({'VAULT_ADDR': vault_cli_addr, 'VAULT_TOKEN': vault_token}) }}"
+      bound_claims: "{{ _vault_jwt_role.bound_claims }}"
+      policies: "{{ _vault_jwt_role.policies }}"
+    _vault_jwt_role_payload: >-
+      {{ _vault_jwt_role_payload_base | combine(
+           {'claim_mappings': _vault_jwt_role.claim_mappings}
+           if (_vault_jwt_role.type | default('static')) == 'dynamic'
+           else {}
+         ) }}
   ansible.builtin.command:
-    argv: "{{ _vault_cli_stdin_argv + ['write', 'auth/jwt/role/' + vault_jwt_dynamic_role_name, '-'] }}"
-    stdin: "{{ _vault_jwt_dynamic_role | to_json }}"
+    argv: "{{ _vault_cli_stdin_argv + ['write', 'auth/jwt/role/' + _vault_jwt_role.role_name, '-'] }}"
+    stdin: "{{ _vault_jwt_role_payload | to_json }}"

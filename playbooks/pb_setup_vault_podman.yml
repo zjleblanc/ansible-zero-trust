@@ -4,15 +4,18 @@
 - name: Setup Vault (Podman)
   hosts: "{{ _hosts | default('vault') }}"
 
+  vars:
+    vault_setup_tasks:
+      - configure_host
+      - install_podman
+      - init_vault
+      - configure_jwt_auth
+      # - configure_kv_engine
+      # - configure_userpass_auth
+
   tasks:
     - name: Run demo.zero_trust.vault
-      loop:
-        - configure_host
-        - install_podman
-        - init_vault
-        - configure_jwt_auth
-        - configure_kv_engine
-        - configure_userpass_auth
+      loop: "{{ vault_setup_tasks }}"
       loop_control:
         loop_var: function
         label: "{{ function }}"
