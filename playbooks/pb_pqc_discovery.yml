@@ -1,0 +1,32 @@
+- name: PQC discovery with reports
+  hosts: all
+  become: true
+  roles:
+    - role: pqc.ansible.crypto_posture_snapshot
+  post_tasks:
+    - name: Ensure the reports directory exists
+      run_once: true
+      delegate_to: localhost
+      become: false
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/reports"
+        state: directory
+        mode: "0755"
+
+    - name: Render the post-quantum readiness report
+      run_once: true
+      delegate_to: localhost
+      become: false
+      vars:
+        _pqc_reports: >-
+          {{
+            ansible_play_hosts_all
+            | map('extract', hostvars)
+            | selectattr('pqc_crypto_report', 'defined')
+            | map(attribute='pqc_crypto_report')
+            | list
+          }}
+      ansible.builtin.template:
+        src: pqc_readiness.html.j2
+        dest: "{{ playbook_dir }}/reports/pqc-readiness.html"
+        mode: "0644"

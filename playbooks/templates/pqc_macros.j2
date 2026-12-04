@@ -1,0 +1,306 @@
+{# Shared assessment helpers for the PQC readiness report. #}
+
+{% macro status_label(kind, text) -%}
+<span class="status status-{{ kind }}"><span class="status-text">{{ text }}</span></span>
+{%- endmacro %}
+
+{% macro classify_algo(name) -%}
+{%- set n = (name | default('') | lower) -%}
+{%- set pq = n is search('(?:ml-?kem|kyber|sntrup|dilithium|ml-?dsa|sphincs|slh-?dsa|falcon|frodokem|mceliece|bike|hqc)') -%}
+{%- set classical = n is search('(?:x25519|x448|secp|nistp|curve25519|ecdh|diffie-hellman|rsa|ecdsa|ed25519)') -%}
+{%- if pq and classical -%}hybrid
+{%- elif pq -%}quantum_safe
+{%- else -%}classical
+{%- endif -%}
+{%- endmacro %}
+
+{% macro algo_tag(name) -%}
+{%- set kind = classify_algo(name) -%}
+<span class="tag tag-{{ kind }}">{{ name }}</span>
+{%- endmacro %}
+
+{% macro risk_kind(risk) -%}
+{%- set r = (risk | default('') | lower) -%}
+{%- if r in ['quantum_safe', 'safe'] -%}quantum_safe
+{%- elif r in ['hybrid', 'hybrid_transitional', 'quantum_hybrid'] -%}hybrid
+{%- elif r in ['quantum_vulnerable', 'vulnerable', 'classical'] -%}classical
+{%- else -%}unknown
+{%- endif -%}
+{%- endmacro %}
+
+{% macro risk_label(risk) -%}
+{%- set kind = risk_kind(risk) -%}
+{%- if kind == 'quantum_safe' -%}{{ status_label('quantum_safe', 'Quantum safe') }}
+{%- elif kind == 'hybrid' -%}{{ status_label('hybrid', 'Hybrid') }}
+{%- elif kind == 'classical' -%}{{ status_label('classical', 'Classical') }}
+{%- else -%}{{ status_label('unknown', risk | default('Unknown') | replace('_', ' ') | capitalize) }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro parse_kex_line(sshd_lines) -%}
+{%- set ns = namespace(line='') -%}
+{%- for line in sshd_lines | default([]) -%}
+{%-   if (line | lower).startswith('kexalgorithms') -%}
+{%-     set ns.line = line.split(None, 1)[1] if ' ' in line else '' -%}
+{%-   endif -%}
+{%- endfor -%}
+{{ ns.line }}
+{%- endmacro %}
+
+{% macro library_assessment(report) -%}
+{%- set groups = report.openssl_tls1_3_groups | default('') -%}
+{%- set kem = report.openssl_kem_algorithms | default('') -%}
+{%- set groups_rc = report.openssl_tls1_3_groups_rc | default(0) | int -%}
+{%- set kem_rc = report.openssl_kem_algorithms_rc | default(0) | int -%}
+{%- set blob = (groups ~ ' ' ~ kem) | lower -%}
+{%- set has_mlkem = blob is search('ml-?kem') -%}
+{%- set has_hybrid = blob is search('(?:x25519|secp|p256|p384).{0,8}ml-?kem|ml-?kem.{0,8}(?:x25519|secp|p256|p384)') -%}
+{%- set kem_known = (kem | trim) != '' and kem_rc == 0 -%}
+{%- if has_mlkem -%}
+{%-   set kind = 'quantum_safe' -%}
+{%-   set label = 'ML-KEM available' -%}
+{%-   set summary = 'OpenSSL advertises ML-KEM key-exchange groups' ~ (' and hybrid combinations' if has_hybrid else '') ~ '.' -%}
+{%- elif kem_known -%}
+{%-   set kind = 'classical' -%}
+{%-   set label = 'No ML-KEM' -%}
+{%-   set summary = 'OpenSSL does not advertise ML-KEM' ~ (' (TLS 1.3 groups query failed with rc ' ~ groups_rc ~ ')' if (groups == '' and groups_rc != 0) else '') ~ '.' -%}
+{%- elif groups == '' and groups_rc != 0 -%}
+{%-   set kind = 'unknown' -%}
+{%-   set label = 'Groups command failed' -%}
+{%-   set summary = 'The TLS 1.3 groups query failed (rc ' ~ groups_rc ~ '), so library PQC support could not be confirmed from groups.' -%}
+{%- else -%}
+{%-   set kind = 'classical' -%}
+{%-   set label = 'No ML-KEM' -%}
+{%-   set summary = 'OpenSSL does not advertise ML-KEM or hybrid TLS 1.3 groups.' -%}
+{%- endif -%}
+{{ {'kind': kind, 'label': label, 'summary': summary, 'has_mlkem': has_mlkem, 'has_hybrid': has_hybrid} | to_json }}
+{%- endmacro %}
+
+{% macro ssh_kex_assessment(report) -%}
+{%- set kex_raw = parse_kex_line(report.sshd_crypto_lines | default([])) | trim -%}
+{%- set algos = kex_raw.split(',') if kex_raw else [] -%}
+{%- set ns = namespace(preferred='', preferred_kind='unknown', offered_hybrid=false, offered_pq=false) -%}
+{%- for a in algos -%}
+{%-   set a = a | trim -%}
+{%-   if a -%}
+{%-     set k = classify_algo(a) -%}
+{%-     if ns.preferred == '' -%}
+{%-       set ns.preferred = a -%}
+{%-       set ns.preferred_kind = k -%}
+{%-     endif -%}
+{%-     if k == 'hybrid' -%}{% set ns.offered_hybrid = true %}{%- endif -%}
+{%-     if k == 'quantum_safe' -%}{% set ns.offered_pq = true %}{%- endif -%}
+{%-   endif -%}
+{%- endfor -%}
+{%- if not algos -%}
+{%-   set kind = 'unknown' -%}
+{%-   set label = 'Not collected' -%}
+{%-   set summary = 'No KexAlgorithms line was collected from sshd.' -%}
+{%- elif ns.preferred_kind == 'hybrid' -%}
+{%-   set kind = 'hybrid' -%}
+{%-   set label = 'Hybrid preferred' -%}
+{%-   set summary = 'sshd prefers ' ~ ns.preferred ~ ' for key exchange.' -%}
+{%- elif ns.offered_hybrid -%}
+{%-   set kind = 'hybrid' -%}
+{%-   set label = 'Hybrid offered' -%}
+{%-   set summary = 'sshd offers a hybrid key exchange, but prefers ' ~ ns.preferred ~ '.' -%}
+{%- elif ns.offered_pq -%}
+{%-   set kind = 'quantum_safe' -%}
+{%-   set label = 'Post-quantum offered' -%}
+{%-   set summary = 'sshd offers a post-quantum key exchange, but prefers ' ~ ns.preferred ~ '.' -%}
+{%- else -%}
+{%-   set kind = 'classical' -%}
+{%-   set label = 'Classical only' -%}
+{%-   set summary = 'sshd key exchange is classical only; preferred algorithm is ' ~ ns.preferred ~ '.' -%}
+{%- endif -%}
+{{ {'kind': kind, 'label': label, 'summary': summary, 'preferred': ns.preferred, 'algos': algos, 'offered_hybrid': ns.offered_hybrid} | to_json }}
+{%- endmacro %}
+
+{% macro tls_assessment(report) -%}
+{%- set svcs = report.tls_services | default([]) -%}
+{%- if svcs | length == 0 -%}
+{%-   set kind = 'unknown' -%}
+{%-   set label = 'No listeners' -%}
+{%-   set summary = 'No listeners on the probed ports.' -%}
+{%- else -%}
+{%-   set ns = namespace(safe=0, hybrid=0, vuln=0, classical_sig=false) -%}
+{%-   for s in svcs -%}
+{%-     set algo_kind = classify_algo(s.key_exchange | default('')) -%}
+{%-     set rk = risk_kind(s.key_exchange_risk | default('')) -%}
+{%-     if algo_kind == 'hybrid' or rk == 'hybrid' -%}{% set ns.hybrid = ns.hybrid + 1 %}
+{%-     elif algo_kind == 'quantum_safe' or rk == 'quantum_safe' -%}{% set ns.safe = ns.safe + 1 %}
+{%-     else -%}{% set ns.vuln = ns.vuln + 1 %}{%- endif -%}
+{%-     set sig = (s.peer_signature | default('') ~ ' ' ~ s.server_signature | default('')) | lower -%}
+{%-     if sig is search('rsa|ecdsa|ed25519') and not (sig is search('ml-?dsa|dilithium|falcon|sphincs|slh-?dsa')) -%}
+{%-       set ns.classical_sig = true -%}
+{%-     endif -%}
+{%-   endfor -%}
+{%-   if ns.vuln == 0 and ns.hybrid > 0 -%}
+{%-     set kind = 'hybrid' -%}
+{%-     set label = 'Hybrid KEX' -%}
+{%-     set summary = 'Probed TLS services negotiated a hybrid key exchange' ~ ('; peer signatures remain classical.' if ns.classical_sig else '.') -%}
+{%-   elif ns.vuln == 0 and ns.safe > 0 -%}
+{%-     set kind = 'quantum_safe' -%}
+{%-     set label = 'Quantum-safe KEX' -%}
+{%-     set summary = 'Probed TLS services negotiated a post-quantum key exchange' ~ ('; peer signatures remain classical.' if ns.classical_sig else '.') -%}
+{%-   elif ns.safe > 0 or ns.hybrid > 0 -%}
+{%-     set kind = 'hybrid' -%}
+{%-     set label = 'Mixed KEX' -%}
+{%-     set summary = 'Some probed TLS services use classical key exchange; others use post-quantum or hybrid.' -%}
+{%-   else -%}
+{%-     set kind = 'classical' -%}
+{%-     set label = 'Classical KEX' -%}
+{%-     set summary = 'Probed TLS services negotiated classical key exchange only.' -%}
+{%-   endif -%}
+{%- endif -%}
+{{ {'kind': kind, 'label': label, 'summary': summary, 'count': svcs | length} | to_json }}
+{%- endmacro %}
+
+{% macro identities_assessment(report) -%}
+{%- set keys = report.ssh_host_keys | default([]) -%}
+{%- set certs = report.system_certificates | default([]) -%}
+{%- set vuln_keys = keys | selectattr('risk', 'eq', 'quantum_vulnerable') | list -%}
+{%- set vuln_certs = certs | selectattr('risk', 'eq', 'quantum_vulnerable') | list -%}
+{%- set total = (keys | length) + (certs | length) -%}
+{%- set vuln = (vuln_keys | length) + (vuln_certs | length) -%}
+{%- if total == 0 -%}
+{%-   set kind = 'unknown' -%}
+{%-   set label = 'None found' -%}
+{%-   set summary = 'No SSH host keys or system certificates were collected.' -%}
+{%- elif vuln == 0 -%}
+{%-   set kind = 'quantum_safe' -%}
+{%-   set label = 'Quantum-safe identities' -%}
+{%-   set summary = 'Collected SSH host keys and certificates use post-quantum public keys.' -%}
+{%- else -%}
+{%-   set kind = 'classical' -%}
+{%-   set label = 'Classical identities' -%}
+{%-   set summary = 'SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.' -%}
+{%- endif -%}
+{{ {'kind': kind, 'label': label, 'summary': summary, 'vuln_keys': vuln_keys | length, 'key_count': keys | length, 'vuln_certs': vuln_certs | length, 'cert_count': certs | length} | to_json }}
+{%- endmacro %}
+
+{% macro openssl_short(version) -%}
+{%- set m = version | default('') | regex_search('OpenSSL\\s+([0-9]+\\.[0-9]+\\.[0-9]+[^\\s]*)') -%}
+{{ m if m else (version | default('Unknown') | truncate(40, True, '…')) }}
+{%- endmacro %}
+
+{% macro pkg_version(pkg) -%}
+{%- if pkg.release is defined and pkg.release -%}{{ pkg.version }}-{{ pkg.release }}
+{%- else -%}{{ pkg.version }}
+{%- endif -%}
+{%- endmacro %}
+
+{# Weighted 0–10 posture risk. Higher means more quantum exposure. #}
+{% macro host_risk_score(lib, ssh, tls, ids) -%}
+{%- set lib_pts = {'quantum_safe': 0, 'hybrid': 1, 'unknown': 2, 'classical': 3}[lib.kind | default('unknown')] | default(2) -%}
+{%- if ssh.kind | default('') == 'hybrid' and (ssh.label | default('')) == 'Hybrid offered' -%}
+{%-   set ssh_pts = 2 -%}
+{%- else -%}
+{%-   set ssh_pts = {'quantum_safe': 0, 'hybrid': 1, 'unknown': 2, 'classical': 4}[ssh.kind | default('unknown')] | default(2) -%}
+{%- endif -%}
+{%- set tls_pts = {'quantum_safe': 0, 'hybrid': 1, 'unknown': 0, 'classical': 3}[tls.kind | default('unknown')] | default(0) -%}
+{%- set ids_pts = {'quantum_safe': 0, 'hybrid': 1, 'unknown': 1, 'classical': 2}[ids.kind | default('unknown')] | default(1) -%}
+{%- set raw = lib_pts + ssh_pts + tls_pts + ids_pts -%}
+{%- set score = [0, [(((raw * 10) / 12) | round(0, 'common') | int), 10] | min] | max -%}
+{%- if score <= 3 -%}
+{%-   set band = 'low' -%}
+{%-   set band_label = 'Low' -%}
+{%- elif score <= 6 -%}
+{%-   set band = 'medium' -%}
+{%-   set band_label = 'Medium' -%}
+{%- else -%}
+{%-   set band = 'high' -%}
+{%-   set band_label = 'High' -%}
+{%- endif -%}
+{{ {'score': score, 'band': band, 'band_label': band_label, 'raw': raw, 'parts': {'library': lib_pts, 'ssh': ssh_pts, 'tls': tls_pts, 'identities': ids_pts}} | to_json }}
+{%- endmacro %}
+
+{% macro risk_band_class(band) -%}
+{%- if band == 'low' -%}quantum_safe
+{%- elif band == 'medium' -%}hybrid
+{%- else -%}classical
+{%- endif -%}
+{%- endmacro %}
+
+{# Multi-segment donut. segments: list of {value, color, label}. #}
+{% macro donut_chart(segments, center_value, center_label, title, size=160) -%}
+{%- set radius = 56 -%}
+{%- set circumference = 351.86 -%}
+{%- set total_ns = namespace(t=0) -%}
+{%- for s in segments -%}
+{%-   set total_ns.t = total_ns.t + (s.value | float) -%}
+{%- endfor -%}
+{%- set total = total_ns.t if total_ns.t > 0 else 1 -%}
+{%- set draw = namespace(offset=0) -%}
+<figure class="chart">
+  <svg viewBox="0 0 160 160" width="{{ size }}" height="{{ size }}" role="img" aria-label="{{ title }}">
+    <title>{{ title }}</title>
+    <circle class="chart-track" cx="80" cy="80" r="{{ radius }}" fill="none" stroke-width="18"></circle>
+    {% for s in segments %}
+      {% set value = s.value | float %}
+      {% if value > 0 %}
+        {% set length = (value / total) * circumference %}
+        <circle
+          class="chart-seg"
+          cx="80" cy="80" r="{{ radius }}"
+          fill="none"
+          stroke="{{ s.color }}"
+          stroke-width="18"
+          stroke-dasharray="{{ '%.2f'|format(length) }} {{ '%.2f'|format(circumference - length) }}"
+          stroke-dashoffset="{{ '%.2f'|format(circumference * 0.25 - draw.offset) }}"
+          transform="rotate(-90 80 80)">
+          <title>{{ s.label }}: {{ value | int }}</title>
+        </circle>
+        {% set draw.offset = draw.offset + length %}
+      {% endif %}
+    {% endfor %}
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">{{ center_value }}</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">{{ center_label }}</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">{{ title }}</div>
+    <ul class="chart-legend">
+      {% for s in segments %}
+      <li>
+        <span class="swatch" style="background: {{ s.color }}"></span>
+        <span>{{ s.label }}</span>
+        <span class="mono">{{ s.value | int }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro score_donut(score, band, size=120) -%}
+{%- set circumference = 351.86 -%}
+{%- set fill = (score | float / 10.0) * circumference -%}
+{%- if band == 'low' -%}
+{%-   set color = '#63993d' -%}
+{%- elif band == 'medium' -%}
+{%-   set color = '#37a3a3' -%}
+{%- else -%}
+{%-   set color = '#f0561d' -%}
+{%- endif -%}
+<figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="{{ size }}" height="{{ size }}" role="img" aria-label="Risk score {{ score }} of 10, {{ band }}">
+    <title>Risk score {{ score }} of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="{{ color }}"
+      stroke-width="18"
+      stroke-dasharray="{{ '%.2f'|format(fill) }} {{ '%.2f'|format(circumference - fill) }}"
+      stroke-dashoffset="{{ '%.2f'|format(circumference * 0.25) }}"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">{{ score }}</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note">{{ status_label(risk_band_class(band), band | capitalize ~ ' exposure') }}</p>
+  </figcaption>
+</figure>
+{%- endmacro %}

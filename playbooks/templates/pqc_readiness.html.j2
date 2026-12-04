@@ -1,0 +1,1118 @@
+{#
+  Single-file post-quantum readiness report.
+  Expects _pqc_reports: list of pqc_crypto_report dicts.
+#}
+{% import 'pqc_macros.j2' as m with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post-quantum Readiness Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gray-10: #f2f2f2;
+      --gray-20: #e0e0e0;
+      --gray-40: #a3a3a3;
+      --gray-50: #707070;
+      --gray-70: #383838;
+      --gray-95: #151515;
+      --white: #ffffff;
+      --red-50: #ee0000;
+      --success-10: #e9f7df;
+      --success-70: #204d00;
+      --danger-10: #ffe3d9;
+      --danger-70: #731f00;
+      --teal-10: #daf2f2;
+      --teal-70: #004d4d;
+      --blue-50: #0066cc;
+      --success-50: #63993d;
+      --teal-50: #37a3a3;
+      --danger-50: #f0561d;
+      --max: 1100px;
+      --legend-width: 17.5rem;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Red Hat Text", sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--gray-95);
+      background: var(--gray-10);
+    }
+    h1, h2, h3, h4 {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 0.75rem;
+    }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.35rem; }
+    h3 { font-size: 1.1rem; }
+    h4 { font-size: 1rem; font-weight: 500; }
+    p { margin: 0 0 0.75rem; }
+    a { color: var(--blue-50); text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 2px; }
+    .mono { font-family: "Red Hat Mono", monospace; font-size: 0.875rem; }
+    .brand-bar { height: 4px; background: var(--red-50); }
+    .page {
+      max-width: calc(var(--max) + var(--legend-width) + 2rem);
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: var(--legend-width) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .legend {
+      position: sticky;
+      top: 1rem;
+      align-self: start;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      background: var(--white);
+      border: 1px solid var(--gray-20);
+      border-radius: 4px;
+      padding: 1rem;
+    }
+    .legend h2 {
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+    }
+    .legend .legend-intro {
+      color: var(--gray-50);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .legend-block {
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--gray-20);
+    }
+    .legend-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .legend-block h3 {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    .legend-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+    .legend-list li {
+      display: grid;
+      gap: 0.2rem;
+    }
+    .legend-list .meaning {
+      color: var(--gray-70);
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .legend-list .dim {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+    .main { min-width: 0; }
+    .wrap { max-width: none; margin: 0; padding: 0; }
+    .hero { margin: 0 0 2rem; }
+    .hero .meta { color: var(--gray-50); font-size: 0.9rem; }
+    @media (max-width: 960px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+      .legend {
+        position: static;
+        max-height: none;
+      }
+    }
+    .surface {
+      background: var(--white);
+      border: 1px solid var(--gray-20);
+      border-radius: 4px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+      margin-top: 1rem;
+    }
+    .overview-score {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      justify-content: center;
+      min-height: 160px;
+    }
+    .overview-score .score-value {
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gray-95);
+    }
+    .overview-score .score-value.quantum_safe { color: var(--success-70); }
+    .overview-score .score-value.hybrid { color: var(--teal-70); }
+    .overview-score .score-value.classical { color: var(--danger-70); }
+    .overview-score .score-value .of {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--gray-50);
+    }
+    .overview-score .score-copy { color: var(--gray-70); font-size: 0.95rem; max-width: 18rem; }
+    .chart { margin: 0; }
+    .chart svg { display: block; margin: 0 auto; }
+    .chart-track { stroke: var(--gray-20); }
+    .chart-seg { stroke-linecap: butt; }
+    .chart-center-value {
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      fill: var(--gray-95);
+    }
+    .chart-center-label {
+      font-family: "Red Hat Text", sans-serif;
+      font-size: 0.75rem;
+      fill: var(--gray-50);
+    }
+    .chart-title {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      text-align: center;
+      margin: 0.65rem 0 0.35rem;
+    }
+    .chart-legend {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .chart-legend li {
+      display: grid;
+      grid-template-columns: 0.75rem 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .chart-legend .swatch {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .chart-note { text-align: center; margin: 0.35rem 0 0; }
+    .chart-score { max-width: 10rem; }
+    .host-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+    .host-header .meta { color: var(--gray-50); font-size: 0.9rem; }
+    .score-pill {
+      font-family: "Red Hat Mono", monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .score-formula {
+      color: var(--gray-50);
+      font-size: 0.85rem;
+      margin: 0.5rem 0 0;
+    }
+    .inventory { width: 100%; border-collapse: collapse; }
+    .inventory th,
+    .inventory td {
+      text-align: left;
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid var(--gray-20);
+      vertical-align: top;
+    }
+    .inventory th {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--gray-70);
+    }
+    .inventory tbody tr[data-host-row] {
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+    .inventory tbody tr[data-host-row]:hover {
+      background: #e8f3ff;
+    }
+    .inventory tbody tr[data-host-row]:focus-visible {
+      outline: 2px solid var(--blue-50);
+      outline-offset: -2px;
+    }
+    .inventory tbody tr[data-host-row][hidden] {
+      display: none;
+    }
+    .inventory tr[aria-current="true"] {
+      background: #e0f0ff;
+    }
+    .inventory tr[aria-current="true"]:hover {
+      background: #d0e7ff;
+    }
+    .inventory .host-name {
+      font-family: "Red Hat Mono", monospace;
+      font-size: 0.9rem;
+      color: var(--blue-50);
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-underline-offset: 2px;
+    }
+    .inventory tr[aria-current="true"] .host-name {
+      font-weight: 700;
+      text-decoration-thickness: 2px;
+    }
+    .inventory-pager {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.85rem;
+    }
+    .inventory-pager .pager-status {
+      color: var(--gray-70);
+      font-size: 0.9rem;
+    }
+    .inventory-pager .pager-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .inventory-pager button {
+      appearance: none;
+      border: 1px solid var(--gray-20);
+      background: var(--white);
+      color: var(--gray-95);
+      font-family: "Red Hat Text", sans-serif;
+      font-size: 0.9rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .inventory-pager button:hover:not(:disabled) { border-color: var(--gray-40); }
+    .inventory-pager button:disabled {
+      color: var(--gray-40);
+      cursor: default;
+    }
+    .inventory-pager button:focus-visible {
+      outline: 2px solid var(--blue-50);
+      outline-offset: 2px;
+    }
+    .status {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 2px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .status-quantum_safe { background: var(--success-10); color: var(--success-70); }
+    .status-hybrid { background: var(--teal-10); color: var(--teal-70); }
+    .status-classical { background: var(--danger-10); color: var(--danger-70); }
+    .status-unknown { background: var(--gray-10); color: var(--gray-70); }
+    .assess-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.25rem;
+    }
+    .assess-card {
+      border: 1px solid var(--gray-20);
+      border-radius: 4px;
+      padding: 1rem;
+      background: var(--white);
+    }
+    .assess-card .title {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+    }
+    .assess-card .summary { color: var(--gray-70); font-size: 0.9rem; margin-top: 0.5rem; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      font-family: "Red Hat Mono", monospace;
+      font-size: 0.75rem;
+    }
+    .tag-quantum_safe { background: var(--success-10); color: var(--success-70); }
+    .tag-hybrid { background: var(--teal-10); color: var(--teal-70); }
+    .tag-classical { background: var(--danger-10); color: var(--danger-70); }
+    .tag-unknown { background: var(--gray-10); color: var(--gray-70); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.data th,
+    table.data td {
+      text-align: left;
+      padding: 0.55rem 0.5rem;
+      border-bottom: 1px solid var(--gray-20);
+      vertical-align: top;
+    }
+    table.data th {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      color: var(--gray-70);
+      font-size: 0.85rem;
+    }
+    .empty { color: var(--gray-50); }
+    details {
+      border: 1px solid var(--gray-20);
+      border-radius: 4px;
+      padding: 0.65rem 0.85rem;
+      margin: 0.65rem 0;
+      background: var(--white);
+    }
+    details summary {
+      cursor: pointer;
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+    }
+    details pre {
+      margin: 0.75rem 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "Red Hat Mono", monospace;
+      font-size: 0.8rem;
+      color: var(--gray-70);
+    }
+    .actions { margin: 1rem 0 1.5rem; }
+    .actions ul { margin: 0.35rem 0 0; padding-left: 1.25rem; }
+    .section-title {
+      margin-top: 1.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--gray-20);
+    }
+    .kv { width: 100%; border-collapse: collapse; }
+    .kv th {
+      width: 11rem;
+      text-align: left;
+      font-weight: 500;
+      color: var(--gray-70);
+      padding: 0.4rem 0.5rem 0.4rem 0;
+      vertical-align: top;
+    }
+    .kv td { padding: 0.4rem 0; vertical-align: top; }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--gray-20);
+      color: var(--gray-50);
+      font-size: 0.85rem;
+    }
+    [data-panel][hidden] { display: none !important; }
+    @media print {
+      body { background: var(--white); }
+      .page { display: block; max-width: none; }
+      .legend {
+        position: static;
+        max-height: none;
+        page-break-after: always;
+        overflow: visible;
+      }
+      .inventory-pager { display: none !important; }
+      .inventory tbody tr[data-host-row][hidden] { display: table-row !important; }
+      [data-panel] { display: block !important; page-break-before: always; }
+      [data-panel]:first-of-type { page-break-before: avoid; }
+      .inventory .host-name {
+        color: var(--gray-95);
+        text-decoration: none;
+        font-weight: 700;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-bar" aria-hidden="true"></div>
+  <div class="page">
+    <aside class="legend" aria-labelledby="legend-heading">
+      <h2 id="legend-heading">Assessment legend</h2>
+      <p class="legend-intro">Labels used across the inventory and host panels. Color is secondary; each status also has text.</p>
+
+      <div class="legend-block">
+        <h3>Status labels</h3>
+        <ul class="legend-list">
+          <li>
+            {{ m.status_label('quantum_safe', 'Quantum safe') }}
+            <span class="meaning">Post-quantum algorithm support is present or preferred for that check.</span>
+          </li>
+          <li>
+            {{ m.status_label('hybrid', 'Hybrid') }}
+            <span class="meaning">A transitional mix of classical and post-quantum cryptography is in use or offered.</span>
+          </li>
+          <li>
+            {{ m.status_label('classical', 'Classical') }}
+            <span class="meaning">Only classical cryptography was found. Treat as quantum-vulnerable for that check.</span>
+          </li>
+          <li>
+            {{ m.status_label('unknown', 'Not collected') }}
+            <span class="meaning">The check did not apply, failed, or returned no data. Not the same as a failure.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="legend-block">
+        <h3>Assessment areas</h3>
+        <ul class="legend-list">
+          <li>
+            <span class="dim">Library</span>
+            <span class="meaning">Whether OpenSSL advertises ML-KEM or hybrid TLS 1.3 groups.</span>
+          </li>
+          <li>
+            <span class="dim">SSH key exchange</span>
+            <span class="meaning">What sshd prefers and offers for KexAlgorithms, including hybrid ML-KEM or sntrup.</span>
+          </li>
+          <li>
+            <span class="dim">TLS listeners</span>
+            <span class="meaning">Negotiated key exchange on probed ports. Peer signatures may still be classical.</span>
+          </li>
+          <li>
+            <span class="dim">Identities</span>
+            <span class="meaning">SSH host keys and certificates. Classical identities are an authentication concern, not session exposure by themselves.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="legend-block">
+        <h3>Risk score</h3>
+        <ul class="legend-list">
+          <li>
+            {{ m.status_label('quantum_safe', 'Low (0–3)') }}
+            <span class="meaning">Strong library and key-exchange posture with limited remaining gaps.</span>
+          </li>
+          <li>
+            {{ m.status_label('hybrid', 'Medium (4–6)') }}
+            <span class="meaning">Partial readiness. Hybrid paths may exist while other checks stay classical.</span>
+          </li>
+          <li>
+            {{ m.status_label('classical', 'High (7–10)') }}
+            <span class="meaning">Material quantum exposure across library, SSH, TLS, or identities.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="legend-block">
+        <h3>Algorithm tags</h3>
+        <ul class="legend-list">
+          <li>
+            <span class="tag tag-quantum_safe">MLKEM768</span>
+            <span class="meaning">Post-quantum only.</span>
+          </li>
+          <li>
+            <span class="tag tag-hybrid">X25519MLKEM768</span>
+            <span class="meaning">Hybrid classical plus post-quantum.</span>
+          </li>
+          <li>
+            <span class="tag tag-classical">curve25519</span>
+            <span class="meaning">Classical only.</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="main wrap">
+    {% set fleet = namespace(score_sum=0, low=0, medium=0, high=0, lib_ready=0, lib_not=0, lib_unknown=0, rows=[]) %}
+    {% for report in _pqc_reports %}
+      {% set lib = m.library_assessment(report) | trim | from_json %}
+      {% set ssh = m.ssh_kex_assessment(report) | trim | from_json %}
+      {% set tls = m.tls_assessment(report) | trim | from_json %}
+      {% set ids = m.identities_assessment(report) | trim | from_json %}
+      {% set risk = m.host_risk_score(lib, ssh, tls, ids) | trim | from_json %}
+      {% set fleet.score_sum = fleet.score_sum + risk.score %}
+      {% if risk.band == 'low' %}{% set fleet.low = fleet.low + 1 %}
+      {% elif risk.band == 'medium' %}{% set fleet.medium = fleet.medium + 1 %}
+      {% else %}{% set fleet.high = fleet.high + 1 %}{% endif %}
+      {% if lib.kind == 'quantum_safe' %}{% set fleet.lib_ready = fleet.lib_ready + 1 %}
+      {% elif lib.kind == 'unknown' %}{% set fleet.lib_unknown = fleet.lib_unknown + 1 %}
+      {% else %}{% set fleet.lib_not = fleet.lib_not + 1 %}{% endif %}
+      {% set fleet.rows = fleet.rows + [{
+        'report': report,
+        'lib': lib,
+        'ssh': ssh,
+        'tls': tls,
+        'ids': ids,
+        'risk': risk,
+        'os_name': report.os_release.pretty_name | default(report.os_release.name | default('Unknown'))
+      }] %}
+    {% endfor %}
+    {% set fleet_avg = ((fleet.score_sum / (_pqc_reports | length)) | round(1)) if (_pqc_reports | length > 0) else 0 %}
+    {% if fleet_avg <= 3 %}
+      {% set fleet_band = 'low' %}
+    {% elif fleet_avg <= 6 %}
+      {% set fleet_band = 'medium' %}
+    {% else %}
+      {% set fleet_band = 'high' %}
+    {% endif %}
+
+    <header class="hero">
+      <h1>Post-quantum readiness</h1>
+      <p class="meta">
+        {{ _pqc_reports | length }} host{% if _pqc_reports | length != 1 %}s{% endif %} scanned
+        {% if _pqc_reports | length > 0 %}
+        · latest collection {{ (_pqc_reports | map(attribute='collected_at') | list | sort | last) }}
+        · fleet risk {{ fleet_avg }} / 10
+        {% endif %}
+      </p>
+    </header>
+
+    {% if _pqc_reports | length > 0 %}
+    <section class="surface" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Fleet overview</h2>
+      <p class="score-formula">
+        Risk score is 0–10 (higher is more exposure), weighted from library readiness, SSH key exchange, TLS listeners, and classical identities.
+      </p>
+      <div class="overview-grid">
+        <div class="overview-score">
+          <div class="score-value {{ m.risk_band_class(fleet_band) }}">{{ fleet_avg }} <span class="of">/ 10</span></div>
+          {{ m.status_label(m.risk_band_class(fleet_band), fleet_band | capitalize ~ ' average exposure') }}
+          <p class="score-copy">Average host risk across the scanned inventory. Open a host row for the per-host score and remediation cues.</p>
+        </div>
+        {{ m.donut_chart(
+             [
+               {'value': fleet.low, 'color': '#63993d', 'label': 'Low (0–3)'},
+               {'value': fleet.medium, 'color': '#37a3a3', 'label': 'Medium (4–6)'},
+               {'value': fleet.high, 'color': '#f0561d', 'label': 'High (7–10)'}
+             ],
+             fleet.low + fleet.medium + fleet.high,
+             'hosts',
+             'Hosts by risk band'
+           ) }}
+        {{ m.donut_chart(
+             [
+               {'value': fleet.lib_ready, 'color': '#63993d', 'label': 'ML-KEM available'},
+               {'value': fleet.lib_not, 'color': '#f0561d', 'label': 'No ML-KEM'},
+               {'value': fleet.lib_unknown, 'color': '#a3a3a3', 'label': 'Not confirmed'}
+             ],
+             fleet.lib_ready,
+             'ready',
+             'Library ML-KEM readiness'
+           ) }}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="surface" aria-labelledby="inventory-heading">
+      <h2 id="inventory-heading">Inventory</h2>
+      {% if _pqc_reports | length == 0 %}
+      <p class="empty">No cryptographic posture reports were collected.</p>
+      {% else %}
+      <table class="inventory">
+        <thead>
+          <tr>
+            <th scope="col">Host</th>
+            <th scope="col">Risk</th>
+            <th scope="col">Operating system</th>
+            <th scope="col">OpenSSL</th>
+            <th scope="col">Library</th>
+            <th scope="col">SSH key exchange</th>
+            <th scope="col">TLS listeners</th>
+            <th scope="col">Identities</th>
+          </tr>
+        </thead>
+        <tbody id="inventory-body">
+        {% for row in fleet.rows %}
+          {% set report = row.report %}
+          {% set lib = row.lib %}
+          {% set ssh = row.ssh %}
+          {% set tls = row.tls %}
+          {% set ids = row.ids %}
+          {% set risk = row.risk %}
+          <tr
+            data-host-row="{{ report.host }}"
+            data-host-index="{{ loop.index0 }}"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for {{ report.host }}"
+            {% if loop.first %} aria-current="true"{% endif %}>
+            <td><span class="host-name">{{ report.host }}</span></td>
+            <td>
+              <span class="score-pill">{{ risk.score }}</span>
+              {{ m.status_label(m.risk_band_class(risk.band), risk.band_label) }}
+            </td>
+            <td>{{ row.os_name }}</td>
+            <td class="mono">{{ m.openssl_short(report.openssl_version) }}</td>
+            <td>{{ m.status_label(lib.kind, lib.label) }}</td>
+            <td>{{ m.status_label(ssh.kind, ssh.label) }}</td>
+            <td>{{ m.status_label(tls.kind, tls.label) }}</td>
+            <td>{{ m.status_label(ids.kind, ids.label) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if fleet.rows | length > 5 %}
+      <div class="inventory-pager" data-page-size="5" aria-label="Inventory pages">
+        <span class="pager-status" id="inventory-page-status"></span>
+        <div class="pager-controls">
+          <button type="button" id="inventory-prev" aria-label="Previous inventory page">Previous</button>
+          <button type="button" id="inventory-next" aria-label="Next inventory page">Next</button>
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+    </section>
+
+    {% for row in fleet.rows %}
+      {% set report = row.report %}
+      {% set lib = row.lib %}
+      {% set ssh = row.ssh %}
+      {% set tls = row.tls %}
+      {% set ids = row.ids %}
+      {% set risk = row.risk %}
+      {% set os_name = row.os_name %}
+      {% set policy = report.crypto_policy | default({}) %}
+      {% set rpm = report.rpm_pq | default({}) %}
+      {% set keys = report.ssh_host_keys | default([]) %}
+      {% set certs = report.system_certificates | default([]) %}
+      {% set tls_svcs = report.tls_services | default([]) %}
+      {% set groups_raw = report.openssl_tls1_3_groups | default('') %}
+      {% set groups = groups_raw.split(':') if groups_raw else [] %}
+      {% set sshd_lines = report.sshd_crypto_lines | default([]) %}
+      {% set pkgs = report.openssl_packages | default({}) %}
+      {% set web = report.web_servers | default({}) %}
+      {% set nginx_certs = report.nginx_certificates | default([]) %}
+
+    <section class="surface" data-panel="{{ report.host }}"{% if not loop.first %} hidden{% endif %}>
+      <div class="host-header">
+        <div>
+          <h2>{{ report.host }}</h2>
+          <p class="meta">{{ os_name }} · collected {{ report.collected_at | default('unknown') }}</p>
+          <p class="score-formula">
+            Contribution: library {{ risk.parts.library }}, SSH {{ risk.parts.ssh }}, TLS {{ risk.parts.tls }}, identities {{ risk.parts.identities }} (raw {{ risk.raw }} / 12).
+          </p>
+        </div>
+        {{ m.score_donut(risk.score, risk.band) }}
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          {{ m.status_label(lib.kind, lib.label) }}
+          <p class="summary">{{ lib.summary }}</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          {{ m.status_label(ssh.kind, ssh.label) }}
+          <p class="summary">{{ ssh.summary }}</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          {{ m.status_label(tls.kind, tls.label) }}
+          <p class="summary">{{ tls.summary }}</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          {{ m.status_label(ids.kind, ids.label) }}
+          <p class="summary">{{ ids.summary }}</p>
+        </article>
+      </div>
+
+      {% set next = namespace(items=[]) %}
+      {% if not lib.has_mlkem and lib.kind != 'unknown' %}
+        {% set next.items = next.items + ['Upgrade OpenSSL (or the platform crypto stack) so ML-KEM groups are available.'] %}
+      {% endif %}
+      {% if ssh.kind == 'classical' %}
+        {% set next.items = next.items + ['Configure sshd to offer a hybrid key exchange such as mlkem768x25519-sha256, and prefer it when clients support it.'] %}
+      {% elif ssh.kind == 'hybrid' and ssh.label == 'Hybrid offered' %}
+        {% set next.items = next.items + ['Prefer the hybrid key exchange already offered by sshd so classical algorithms are not selected first.'] %}
+      {% endif %}
+      {% if tls.kind == 'classical' %}
+        {% set next.items = next.items + ['Enable hybrid or ML-KEM groups on TLS listeners so negotiated key exchange is quantum-resistant.'] %}
+      {% endif %}
+      {% if ids.vuln_keys > 0 or ids.vuln_certs > 0 %}
+        {% set next.items = next.items + ['Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.'] %}
+      {% endif %}
+      {% if rpm.rpm_present | default(false) and not (rpm.pqrpm_rpmkeys | default(false)) %}
+        {% set next.items = next.items + ['Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.'] %}
+      {% endif %}
+
+      {% if next.items | length > 0 %}
+      <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+          {% for item in next.items %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">{{ report.openssl_version | default('not collected') }}</td></tr>
+        <tr><th scope="row">PQC ready</th><td>{% if lib.has_mlkem %}{{ m.status_label('quantum_safe', 'ML-KEM supported') }}{% else %}{{ m.status_label(lib.kind, lib.label) }}{% endif %}</td></tr>
+      </table>
+
+      <h4>Packages</h4>
+      {% if pkgs | length > 0 %}
+      <table class="data">
+        <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+        {% for pkg_name, pkg_list in pkgs.items() %}
+          {% for pkg in pkg_list %}
+          <tr>
+            <td class="mono">{{ pkg.name | default(pkg_name) }}</td>
+            <td class="mono">{{ m.pkg_version(pkg) }}</td>
+            <td>{{ pkg.arch | default('—') }}</td>
+            <td>{{ pkg.source | default('—') }}</td>
+          </tr>
+          {% endfor %}
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No OpenSSL packages recorded.</p>
+      {% endif %}
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+      {% if groups | length > 0 %}
+      <div class="tag-list">
+        {% for g in groups if g %}
+          {{ m.algo_tag(g) }}
+        {% endfor %}
+      </div>
+      {% elif (report.openssl_tls1_3_groups_rc | default(0) | int) != 0 %}
+      <p class="empty">Groups command failed (rc {{ report.openssl_tls1_3_groups_rc }}).</p>
+      {% else %}
+      <p class="empty">No TLS 1.3 groups detected.</p>
+      {% endif %}
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{{ report.openssl_kem_algorithms | default('') | trim or 'not collected' }}</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>{{ report.openssl_providers | default('') | trim or 'not collected' }}</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+      {% if keys | length > 0 %}
+      <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+        {% for key in keys %}
+          <tr>
+            <td class="mono">{{ key.path }}</td>
+            <td>{{ key.algorithm }}</td>
+            <td>{{ key.bits }}</td>
+            <td class="mono">{{ key.fingerprint }}</td>
+            <td>{{ m.risk_label(key.risk) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No SSH host keys found.</p>
+      {% endif %}
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+      {% if sshd_lines | length > 0 %}
+        {% for line in sshd_lines %}
+          {% set parts = line.split(None, 1) %}
+          {% set directive = parts[0] %}
+          {% set value = parts[1] if parts | length > 1 else '' %}
+          <h4 class="mono">{{ directive }}</h4>
+          {% if directive | lower in ['kexalgorithms', 'hostkeyalgorithms', 'ciphers', 'macs'] and value %}
+          <div class="tag-list">
+            {% for token in value.split(',') %}
+              {% set token = token | trim %}
+              {% if token %}{{ m.algo_tag(token) }}{% endif %}
+            {% endfor %}
+          </div>
+          {% elif value %}
+          <p class="mono">{{ value }}</p>
+          {% else %}
+          <p class="mono">{{ line }}</p>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+      <p class="empty">Using compiled defaults — algorithms depend on OpenSSH and OpenSSL versions.</p>
+      {% endif %}
+
+      <h3 class="section-title">Active TLS services</h3>
+      {% if tls_svcs | length > 0 %}
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Port</th>
+            <th scope="col">Protocol</th>
+            <th scope="col">Cipher</th>
+            <th scope="col">Key exchange</th>
+            <th scope="col">KEX risk</th>
+            <th scope="col">Peer signature</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for svc in tls_svcs %}
+          <tr>
+            <td>{{ svc.port }}</td>
+            <td>{{ svc.protocol | default('—') }}</td>
+            <td class="mono">{{ svc.cipher | default('—') }}</td>
+            <td class="mono">{{ svc.key_exchange | default('—') }}</td>
+            <td>{{ m.risk_label(svc.key_exchange_risk) }}</td>
+            <td class="mono">{{ svc.peer_signature | default('—') }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No listeners on the probed ports.</p>
+      {% endif %}
+
+      <h3 class="section-title">System certificates</h3>
+      {% if certs | length > 0 %}
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Path</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Public key</th>
+            <th scope="col">Size</th>
+            <th scope="col">Expires</th>
+            <th scope="col">Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for cert in certs %}
+          <tr>
+            <td class="mono">{{ cert.path }}</td>
+            <td>{{ cert.subject }}</td>
+            <td>{{ cert.public_key_algorithm }}</td>
+            <td>{{ cert.public_key_size }}</td>
+            <td>{{ cert.expires }}</td>
+            <td>{{ m.risk_label(cert.risk) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No certificates found on disk.</p>
+      {% endif %}
+
+      <h3 class="section-title">System crypto policy</h3>
+      {% if policy.profile | default('') %}
+      <table class="kv">
+        <tr><th scope="row">Profile</th><td class="mono">{{ policy.profile }}</td></tr>
+        <tr>
+          <th scope="row">FIPS mode</th>
+          <td>
+            {% if policy.fips_enabled | default(false) %}
+              {{ m.status_label('unknown', 'Enabled') }}
+            {% else %}
+              {{ m.status_label('unknown', 'Disabled') }}
+            {% endif %}
+            {% if policy.fips_output | default('') %}
+              <span class="mono"> — {{ policy.fips_output }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% if policy.local_overrides | default([]) | length > 0 %}
+        <tr><th scope="row">Local overrides</th><td class="mono">{{ policy.local_overrides | join(', ') }}</td></tr>
+        {% endif %}
+      </table>
+      {% else %}
+      <p class="empty">This operating system does not use crypto-policies.</p>
+      {% endif %}
+
+      {% if rpm.rpm_present | default(false) %}
+      <h3 class="section-title">RPM post-quantum verification</h3>
+      <table class="kv">
+        <tr><th scope="row">RPM version</th><td class="mono">{{ rpm.rpm_version | default('—') }}</td></tr>
+        <tr>
+          <th scope="row">pqrpm rpmkeys</th>
+          <td>
+            {% if rpm.pqrpm_rpmkeys | default(false) %}
+              {{ m.status_label('quantum_safe', 'Present') }}
+            {% else %}
+              {{ m.status_label('classical', 'Not installed') }}
+            {% endif %}
+          </td>
+        </tr>
+      </table>
+      {% if rpm.query_lines | default([]) | length > 0 %}
+      <details>
+        <summary>Package query output</summary>
+        <pre>{{ rpm.query_lines | join('\n') }}</pre>
+      </details>
+      {% endif %}
+      {% endif %}
+
+      {% set web_ns = namespace(present=[]) %}
+      {% for name, info in web.items() %}
+        {% if info.present | default(false) %}
+          {% set web_ns.present = web_ns.present + [name] %}
+        {% endif %}
+      {% endfor %}
+      {% if web_ns.present | length > 0 %}
+      <h3 class="section-title">Web servers</h3>
+      {% for name in web_ns.present %}
+        {% set info = web[name] %}
+        <h4>{{ name }}</h4>
+        {% if info.protocol_lines | default([]) | length > 0 %}
+        <pre class="mono">{{ info.protocol_lines | join('\n') }}</pre>
+        {% else %}
+        <p class="empty">Present, with no protocol lines collected.</p>
+        {% endif %}
+      {% endfor %}
+      {% endif %}
+
+      {% if nginx_certs | length > 0 %}
+      <h3 class="section-title">Nginx TLS certificates</h3>
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Path</th>
+            <th scope="col">Public key</th>
+            <th scope="col">Size</th>
+            <th scope="col">Signature</th>
+            <th scope="col">Expires</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for cert in nginx_certs %}
+          <tr>
+            <td class="mono">{{ cert.path }}</td>
+            <td>{{ cert.public_key | default(cert.public_key_algorithm) | default('—') }}</td>
+            <td>{{ cert.public_key_size | default('—') }}</td>
+            <td class="mono">{{ cert.signature_algorithm | default('—') }}</td>
+            <td>{{ cert.not_after | default(cert.expires) | default('—') }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    <footer>
+      Generated for Ansible Automation Platform · post-quantum cryptographic discovery
+    </footer>
+    </div>
+  </div>
+
+  {% if _pqc_reports | length > 0 %}
+  <script>
+  (function () {
+    var PAGE_SIZE = 5;
+    var hosts = [{% for report in _pqc_reports %}"{{ report.host | replace('\\', '\\\\') | replace('"', '\\"') }}"{% if not loop.last %}, {% endif %}{% endfor %}];
+    var panels = document.querySelectorAll("[data-panel]");
+    var rows = Array.prototype.slice.call(document.querySelectorAll("[data-host-row]"));
+    var pageStatus = document.getElementById("inventory-page-status");
+    var pagePrev = document.getElementById("inventory-prev");
+    var pageNext = document.getElementById("inventory-next");
+    var pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    var currentPage = 0;
+    var activeHost = hosts[0];
+
+    function indexOf(host) {
+      for (var i = 0; i < hosts.length; i++) {
+        if (hosts[i] === host) return i;
+      }
+      return 0;
+    }
+
+    function fromHash() {
+      var raw = (location.hash || "").replace(/^#/, "");
+      try { return decodeURIComponent(raw); } catch (e) { return raw; }
+    }
+
+    function renderPage() {
+      var start = currentPage * PAGE_SIZE;
+      var end = start + PAGE_SIZE;
+      for (var i = 0; i < rows.length; i++) {
+        if (i >= start && i < end) rows[i].removeAttribute("hidden");
+        else rows[i].setAttribute("hidden", "");
+      }
+      if (pageStatus) {
+        pageStatus.textContent = "Showing " + (start + 1) + "–" + Math.min(end, rows.length) + " of " + rows.length;
+      }
+      if (pagePrev) pagePrev.disabled = currentPage <= 0;
+      if (pageNext) pageNext.disabled = currentPage >= pageCount - 1;
+    }
+
+    function show(host, opts) {
+      opts = opts || {};
+      if (hosts.indexOf(host) === -1) host = hosts[0];
+      activeHost = host;
+      var hostIndex = indexOf(host);
+      if (opts.syncPage !== false) {
+        currentPage = Math.floor(hostIndex / PAGE_SIZE);
+      }
+      renderPage();
+      for (var i = 0; i < panels.length; i++) {
+        if (panels[i].getAttribute("data-panel") === host) panels[i].removeAttribute("hidden");
+        else panels[i].setAttribute("hidden", "");
+      }
+      for (var j = 0; j < rows.length; j++) {
+        if (rows[j].getAttribute("data-host-row") === host) {
+          rows[j].setAttribute("aria-current", "true");
+        } else {
+          rows[j].removeAttribute("aria-current");
+        }
+      }
+      if (history.replaceState) {
+        history.replaceState(null, "", "#" + encodeURIComponent(host));
+      } else {
+        location.hash = encodeURIComponent(host);
+      }
+    }
+
+    document.addEventListener("click", function (event) {
+      var row = event.target.closest("[data-host-row]");
+      if (!row || !row.closest("#inventory-body")) return;
+      show(row.getAttribute("data-host-row"));
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      var row = event.target.closest("[data-host-row]");
+      if (!row || !row.closest("#inventory-body")) return;
+      event.preventDefault();
+      show(row.getAttribute("data-host-row"));
+    });
+
+    if (pagePrev) {
+      pagePrev.addEventListener("click", function () {
+        if (currentPage <= 0) return;
+        currentPage -= 1;
+        renderPage();
+      });
+    }
+    if (pageNext) {
+      pageNext.addEventListener("click", function () {
+        if (currentPage >= pageCount - 1) return;
+        currentPage += 1;
+        renderPage();
+      });
+    }
+
+    window.addEventListener("hashchange", function () {
+      show(fromHash() || hosts[0]);
+    });
+
+    show(fromHash() || hosts[0]);
+  })();
+  </script>
+  {% endif %}
+</body>
+</html>

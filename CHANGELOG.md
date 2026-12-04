@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-04 — Add single-file PQC readiness HTML report
+
+### Added
+
+- `pb_pqc_discovery.yml` runs `pqc.ansible.crypto_posture_snapshot` and renders one Red Hat–styled static report to `playbooks/reports/pqc-readiness.html`
+- Jinja templates assess library ML-KEM readiness, SSH key exchange, TLS listeners, and identities; include a 0–10 risk score, fleet overview donuts, sticky assessment legend, and a paginated clickable inventory (5 hosts per page) that drives the host detail panel
+
+### Changed
+
+- `.gitignore` ignores `inventory/*local.yml` so local discovery inventories (for example `pqc.local.yml`) stay out of git
+
 ## 2026-12-03 — Make Vault JWT auth list-driven for policies and roles
 
 ### Changed
