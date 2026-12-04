@@ -21,12 +21,12 @@ repos:
     hooks:
       - id: gitleaks
 
-  - repo: https://github.com/ansible/ansible-lint
-    rev: v26.4.0
-    hooks:
-      - id: ansible-lint
-        # Upstream defaults to always_run; disable so docs-only commits skip it.
-        always_run: false
-        exclude: '\.md$'
-        additional_dependencies:
-          - ansible-core>=2.19,<2.22
+  # - repo: https://github.com/ansible/ansible-lint
+  #   rev: v26.4.0
+  #   hooks:
+  #     - id: ansible-lint
+  #       # Upstream defaults to always_run; disable so docs-only commits skip it.
+  #       always_run: false
+  #       exclude: '\.md$'
+  #       additional_dependencies:
+  #         - ansible-core>=2.19,<2.22

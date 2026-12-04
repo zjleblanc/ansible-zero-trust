@@ -18,14 +18,9 @@
       delegate_to: localhost
       become: false
       vars:
-        _pqc_reports: >-
-          {{
-            ansible_play_hosts_all
-            | map('extract', hostvars)
-            | selectattr('pqc_crypto_report', 'defined')
-            | map(attribute='pqc_crypto_report')
-            | list
-          }}
+        # Refer to the filter_plugins/common.py file for
+        # implementation of the pqc_crypto_reports filter
+        _pqc_reports: "{{ hostvars | pqc_crypto_reports(ansible_play_hosts_all) }}"
       ansible.builtin.template:
         src: pqc_readiness.html.j2
         dest: "{{ playbook_dir }}/reports/pqc-readiness.html"
