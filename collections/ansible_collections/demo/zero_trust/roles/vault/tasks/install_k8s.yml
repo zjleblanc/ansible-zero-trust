@@ -4,7 +4,7 @@
 
 - name: Resolve Kubernetes auth options
   ansible.builtin.set_fact:
-    _k8s_auth: >-
+    _vault_k8s_auth: >-
       {{ {'kubeconfig': vault_k8s_kubeconfig}
          if (vault_k8s_kubeconfig is defined and vault_k8s_kubeconfig | length > 0)
          else {} }}
@@ -21,7 +21,7 @@
     api_version: config.openshift.io/v1
     kind: Ingress
     name: cluster
-    kubeconfig: "{{ _k8s_auth.kubeconfig | default(omit) }}"
+    kubeconfig: "{{ _vault_k8s_auth.kubeconfig | default(omit) }}"
 
 - name: Set cluster base URL from OpenShift ingress domain
   when:
@@ -128,14 +128,14 @@
     kind: Namespace
     name: "{{ vault_k8s_namespace }}"
     state: present
-    kubeconfig: "{{ _k8s_auth.kubeconfig | default(omit) }}"
+    kubeconfig: "{{ _vault_k8s_auth.kubeconfig | default(omit) }}"
 
 - name: Add HashiCorp Helm repository
   kubernetes.core.helm_repository:
     name: "{{ vault_k8s_helm_repo_name }}"
     repo_url: "{{ vault_k8s_helm_repo_url }}"
     state: present
-    kubeconfig: "{{ _k8s_auth.kubeconfig | default(omit) }}"
+    kubeconfig: "{{ _vault_k8s_auth.kubeconfig | default(omit) }}"
 
 - name: Deploy Vault via Helm
   kubernetes.core.helm:
@@ -147,14 +147,14 @@
     wait: true
     wait_timeout: "{{ vault_k8s_helm_timeout }}"
     state: present
-    kubeconfig: "{{ _k8s_auth.kubeconfig | default(omit) }}"
+    kubeconfig: "{{ _vault_k8s_auth.kubeconfig | default(omit) }}"
 
 - name: Create Vault Route for external access
   when: vault_k8s_route_enabled | bool
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('ansible.builtin.template', 'vault-route.yml.j2') | from_yaml }}"
-    kubeconfig: "{{ _k8s_auth.kubeconfig | default(omit) }}"
+    kubeconfig: "{{ _vault_k8s_auth.kubeconfig | default(omit) }}"
 
 - name: Wait for Vault pod to be ready
   register: vault_pods
@@ -173,7 +173,7 @@
       - component=server
     field_selectors:
       - status.phase=Running
-    kubeconfig: "{{ _k8s_auth.kubeconfig | default(omit) }}"
+    kubeconfig: "{{ _vault_k8s_auth.kubeconfig | default(omit) }}"
 
 - name: Verify Vault is accessible
   register: vault_health

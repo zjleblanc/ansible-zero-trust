@@ -35,23 +35,15 @@
     database: passwd
     key: "{{ cloudflare_podman_user }}"
 
-- name: Check if lingering is enabled for rootless Podman user
-  when: cloudflare_podman_rootless | bool
-  become: true
-  register: cloudflare_podman_linger_check
-  ansible.builtin.stat:
-    path: "/var/lib/systemd/linger/{{ cloudflare_podman_user }}"
-
 - name: Enable lingering for rootless Podman user
-  # No dedicated module wraps `loginctl enable-linger`; the stat check above keeps this
-  # idempotent (only runs, and reports changed, the first time). Linger keeps the user's
+  # No dedicated module wraps `loginctl enable-linger`. `creates` skips the command once
+  # the linger file exists, and a successful run reports changed. Linger keeps the user's
   # systemd instance (and its rootless containers) running without an active login session.
-  when:
-    - cloudflare_podman_rootless | bool
-    - not (cloudflare_podman_linger_check.stat.exists | default(false))
+  when: cloudflare_podman_rootless | bool
   become: true
   ansible.builtin.command:
     cmd: "loginctl enable-linger {{ cloudflare_podman_user }}"
+    creates: "/var/lib/systemd/linger/{{ cloudflare_podman_user }}"
 
 - name: Set Podman privilege and path facts
   vars:

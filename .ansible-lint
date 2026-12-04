@@ -5,8 +5,9 @@ exclude_paths:
   - .ansible/
   - .venv/
   - .git/
-  - "**/secrets.yml"
+  - collections/ansible_collections/pqc/
   - "**/*secrets*.yml"
+  - "inventory/*local.yml"
 
 skip_list:
   - yaml[line-length]
@@ -28,4 +29,7 @@ offline: true
 kinds:
   - playbook: "playbooks/pb_*.yml"
   - tasks: "collections/ansible_collections/demo/zero_trust/roles/*/tasks/**/*.yml"
+  - tasks: "playbooks/tasks/**/*.yml"
   - vars: "playbooks/vars/**/*.yml"
+  - vars: "collections/ansible_collections/demo/zero_trust/roles/*/vars/**/*.yml"
+  - vars: "collections/ansible_collections/demo/zero_trust/roles/*/defaults/**/*.yml"
