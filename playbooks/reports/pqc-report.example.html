@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<!-- Demo copy of the readiness report. Host names and certificate subjects are anonymized. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post-quantum Readiness Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gray-10: #f2f2f2;
+      --gray-20: #e0e0e0;
+      --gray-40: #a3a3a3;
+      --gray-50: #707070;
+      --gray-70: #383838;
+      --gray-95: #151515;
+      --white: #ffffff;
+      --red-50: #ee0000;
+      --success-10: #e9f7df;
+      --success-70: #204d00;
+      --danger-10: #ffe3d9;
+      --danger-70: #731f00;
+      --teal-10: #daf2f2;
+      --teal-70: #004d4d;
+      --blue-50: #0066cc;
+      --success-50: #63993d;
+      --teal-50: #37a3a3;
+      --danger-50: #f0561d;
+      --max: 1100px;
+      --legend-width: 17.5rem;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Red Hat Text", sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--gray-95);
+      background: var(--gray-10);
+    }
+    h1, h2, h3, h4 {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 0.75rem;
+    }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.35rem; }
+    h3 { font-size: 1.1rem; }
+    h4 { font-size: 1rem; font-weight: 500; }
+    p { margin: 0 0 0.75rem; }
+    a { color: var(--blue-50); text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 2px; }
+    .mono { font-family: "Red Hat Mono", monospace; font-size: 0.875rem; }
+    .brand-bar { height: 4px; background: var(--red-50); }
+    .page {
+      max-width: calc(var(--max) + var(--legend-width) + 2rem);
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: var(--legend-width) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .legend {
+      position: sticky;
+      top: 1rem;
+      align-self: start;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      background: var(--white);
+      border: 1px solid var(--gray-20);
+      border-radius: 4px;
+      padding: 1rem;
+    }
+    .legend h2 {
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+    }
+    .legend .legend-intro {
+      color: var(--gray-50);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .legend-block {
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--gray-20);
+    }
+    .legend-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .legend-block h3 {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    .legend-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+    .legend-list li {
+      display: grid;
+      gap: 0.2rem;
+    }
+    .legend-list .meaning {
+      color: var(--gray-70);
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .legend-list .dim {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+    .main { min-width: 0; }
+    .wrap { max-width: none; margin: 0; padding: 0; }
+    .hero { margin: 0 0 2rem; }
+    .hero-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .hero-title h1 { margin-bottom: 0; }
+    .hero-title .scan-meta {
+      color: var(--gray-50);
+      font-size: 0.9rem;
+      margin: 0;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .hero .meta { color: var(--gray-50); font-size: 0.9rem; }
+    @media (max-width: 960px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+      .legend {
+        position: static;
+        max-height: none;
+      }
+    }
+    .surface {
+      background: var(--white);
+      border: 1px solid var(--gray-20);
+      border-radius: 4px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+      margin-top: 1rem;
+    }
+    .overview-score {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      justify-content: center;
+      min-height: 160px;
+    }
+    .overview-score .score-value {
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gray-95);
+    }
+    .overview-score .score-value.quantum_safe { color: var(--success-70); }
+    .overview-score .score-value.hybrid { color: var(--teal-70); }
+    .overview-score .score-value.classical { color: var(--danger-70); }
+    .overview-score .score-value .of {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--gray-50);
+    }
+    .overview-score .score-copy { color: var(--gray-70); font-size: 0.95rem; max-width: 18rem; }
+    .chart { margin: 0; }
+    .chart svg { display: block; margin: 0 auto; }
+    .chart-track { stroke: var(--gray-20); }
+    .chart-seg { stroke-linecap: butt; }
+    .chart-center-value {
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      fill: var(--gray-95);
+    }
+    .chart-center-label {
+      font-family: "Red Hat Text", sans-serif;
+      font-size: 0.75rem;
+      fill: var(--gray-50);
+    }
+    .chart-title {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      text-align: center;
+      margin: 0.65rem 0 0.35rem;
+    }
+    .chart-legend {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .chart-legend li {
+      display: grid;
+      grid-template-columns: 0.75rem 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .chart-legend .swatch {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .chart-note { text-align: center; margin: 0.35rem 0 0; }
+    .chart-score { max-width: 10rem; }
+    .host-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+    .host-header .meta { color: var(--gray-50); font-size: 0.9rem; }
+    .score-pill {
+      font-family: "Red Hat Mono", monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .score-formula {
+      color: var(--gray-50);
+      font-size: 0.85rem;
+      margin: 0.5rem 0 0;
+    }
+    .inventory { width: 100%; border-collapse: collapse; }
+    .inventory th,
+    .inventory td {
+      text-align: left;
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid var(--gray-20);
+      vertical-align: top;
+    }
+    .inventory th {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--gray-70);
+    }
+    .inventory tbody tr[data-host-row] {
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+    .inventory tbody tr[data-host-row]:hover {
+      background: #e8f3ff;
+    }
+    .inventory tbody tr[data-host-row]:focus-visible {
+      outline: 2px solid var(--blue-50);
+      outline-offset: -2px;
+    }
+    .inventory tbody tr[data-host-row][hidden] {
+      display: none;
+    }
+    .inventory tr[aria-current="true"] {
+      background: #e0f0ff;
+    }
+    .inventory tr[aria-current="true"]:hover {
+      background: #d0e7ff;
+    }
+    .inventory .host-name {
+      font-family: "Red Hat Mono", monospace;
+      font-size: 0.9rem;
+      color: var(--blue-50);
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-underline-offset: 2px;
+    }
+    .inventory tr[aria-current="true"] .host-name {
+      font-weight: 700;
+      text-decoration-thickness: 2px;
+    }
+    .inventory-pager {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.85rem;
+    }
+    .inventory-pager .pager-status {
+      color: var(--gray-70);
+      font-size: 0.9rem;
+    }
+    .inventory-pager .pager-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .inventory-pager button {
+      appearance: none;
+      border: 1px solid var(--gray-20);
+      background: var(--white);
+      color: var(--gray-95);
+      font-family: "Red Hat Text", sans-serif;
+      font-size: 0.9rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .inventory-pager button:hover:not(:disabled) { border-color: var(--gray-40); }
+    .inventory-pager button:disabled {
+      color: var(--gray-40);
+      cursor: default;
+    }
+    .inventory-pager button:focus-visible {
+      outline: 2px solid var(--blue-50);
+      outline-offset: 2px;
+    }
+    .status {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 2px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .status-quantum_safe { background: var(--success-10); color: var(--success-70); }
+    .status-hybrid { background: var(--teal-10); color: var(--teal-70); }
+    .status-classical { background: var(--danger-10); color: var(--danger-70); }
+    .status-unknown { background: var(--gray-10); color: var(--gray-70); }
+    .assess-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.25rem;
+    }
+    .assess-card {
+      border: 1px solid var(--gray-20);
+      border-radius: 4px;
+      padding: 1rem;
+      background: var(--white);
+    }
+    .assess-card .title {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+    }
+    .assess-card .summary { color: var(--gray-70); font-size: 0.9rem; margin-top: 0.5rem; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      font-family: "Red Hat Mono", monospace;
+      font-size: 0.75rem;
+    }
+    .tag-quantum_safe { background: var(--success-10); color: var(--success-70); }
+    .tag-hybrid { background: var(--teal-10); color: var(--teal-70); }
+    .tag-classical { background: var(--danger-10); color: var(--danger-70); }
+    .tag-unknown { background: var(--gray-10); color: var(--gray-70); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.data th,
+    table.data td {
+      text-align: left;
+      padding: 0.55rem 0.5rem;
+      border-bottom: 1px solid var(--gray-20);
+      vertical-align: top;
+    }
+    table.data th {
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+      color: var(--gray-70);
+      font-size: 0.85rem;
+    }
+    .empty { color: var(--gray-50); }
+    details {
+      border: 1px solid var(--gray-20);
+      border-radius: 4px;
+      padding: 0.65rem 0.85rem;
+      margin: 0.65rem 0;
+      background: var(--white);
+    }
+    details summary {
+      cursor: pointer;
+      font-family: "Red Hat Display", sans-serif;
+      font-weight: 500;
+    }
+    details pre {
+      margin: 0.75rem 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "Red Hat Mono", monospace;
+      font-size: 0.8rem;
+      color: var(--gray-70);
+    }
+    .actions { margin: 1rem 0 1.5rem; }
+    .actions ul { margin: 0.35rem 0 0; padding-left: 1.25rem; }
+    .section-title {
+      margin-top: 1.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--gray-20);
+    }
+    .kv { width: 100%; border-collapse: collapse; }
+    .kv th {
+      width: 11rem;
+      text-align: left;
+      font-weight: 500;
+      color: var(--gray-70);
+      padding: 0.4rem 0.5rem 0.4rem 0;
+      vertical-align: top;
+    }
+    .kv td { padding: 0.4rem 0; vertical-align: top; }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--gray-20);
+      color: var(--gray-50);
+      font-size: 0.85rem;
+    }
+    [data-panel][hidden] { display: none !important; }
+    @media print {
+      body { background: var(--white); }
+      .page { display: block; max-width: none; }
+      .legend {
+        position: static;
+        max-height: none;
+        page-break-after: always;
+        overflow: visible;
+      }
+      .inventory-pager { display: none !important; }
+      .inventory tbody tr[data-host-row][hidden] { display: table-row !important; }
+      [data-panel] { display: block !important; page-break-before: always; }
+      [data-panel]:first-of-type { page-break-before: avoid; }
+      .inventory .host-name {
+        color: var(--gray-95);
+        text-decoration: none;
+        font-weight: 700;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-bar" aria-hidden="true"></div>
+  <div class="page">
+    <aside class="legend" aria-labelledby="legend-heading">
+      <h2 id="legend-heading">Assessment legend</h2>
+      <p class="legend-intro">Labels used across the inventory and host panels. Color is secondary; each status also has text.</p>
+
+      <div class="legend-block">
+        <h3>Status labels</h3>
+        <ul class="legend-list">
+          <li>
+            <span class="status status-quantum_safe"><span class="status-text">Quantum safe</span></span>
+            <span class="meaning">Post-quantum algorithm support is present or preferred for that check.</span>
+          </li>
+          <li>
+            <span class="status status-hybrid"><span class="status-text">Hybrid</span></span>
+            <span class="meaning">A transitional mix of classical and post-quantum cryptography is in use or offered.</span>
+          </li>
+          <li>
+            <span class="status status-classical"><span class="status-text">Classical</span></span>
+            <span class="meaning">Only classical cryptography was found. Treat as quantum-vulnerable for that check.</span>
+          </li>
+          <li>
+            <span class="status status-unknown"><span class="status-text">Not collected</span></span>
+            <span class="meaning">The check did not apply, failed, or returned no data. Not the same as a failure.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="legend-block">
+        <h3>Assessment areas</h3>
+        <ul class="legend-list">
+          <li>
+            <span class="dim">Library</span>
+            <span class="meaning">Whether OpenSSL advertises ML-KEM or hybrid TLS 1.3 groups.</span>
+          </li>
+          <li>
+            <span class="dim">SSH key exchange</span>
+            <span class="meaning">What sshd prefers and offers for KexAlgorithms, including hybrid ML-KEM or sntrup.</span>
+          </li>
+          <li>
+            <span class="dim">TLS listeners</span>
+            <span class="meaning">Negotiated key exchange on probed ports. Peer signatures may still be classical.</span>
+          </li>
+          <li>
+            <span class="dim">Identities</span>
+            <span class="meaning">SSH host keys and certificates. Classical identities are an authentication concern, not session exposure by themselves.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="legend-block">
+        <h3>Risk score</h3>
+        <ul class="legend-list">
+          <li>
+            <span class="status status-quantum_safe"><span class="status-text">Low (0–3)</span></span>
+            <span class="meaning">Strong library and key-exchange posture with limited remaining gaps.</span>
+          </li>
+          <li>
+            <span class="status status-hybrid"><span class="status-text">Medium (4–6)</span></span>
+            <span class="meaning">Partial readiness. Hybrid paths may exist while other checks stay classical.</span>
+          </li>
+          <li>
+            <span class="status status-classical"><span class="status-text">High (7–10)</span></span>
+            <span class="meaning">Material quantum exposure across library, SSH, TLS, or identities.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="legend-block">
+        <h3>Algorithm tags</h3>
+        <ul class="legend-list">
+          <li>
+            <span class="tag tag-quantum_safe">MLKEM768</span>
+            <span class="meaning">Post-quantum only.</span>
+          </li>
+          <li>
+            <span class="tag tag-hybrid">X25519MLKEM768</span>
+            <span class="meaning">Hybrid classical plus post-quantum.</span>
+          </li>
+          <li>
+            <span class="tag tag-classical">curve25519</span>
+            <span class="meaning">Classical only.</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="main wrap">
+
+    <header class="hero">
+      <div class="hero-title">
+        <h1>Post-quantum readiness</h1>
+        <p class="scan-meta">Last scan: 2026-12-04T14:41:28Z</p>
+      </div>
+      <p class="meta">
+        Data collection:
+        <a href="https://github.com/nmartins0611/pqc.ansible/tree/main">nmartins0611/pqc.ansible</a>
+      </p>
+      <p class="meta">
+        Data visualization:
+        <a href="https://github.com/zjleblanc/ansible-zero-trust/blob/main/playbooks/pb_pqc_discovery.yml">zjleblanc/ansible-zero-trust · pb_pqc_discovery.yml</a>
+      </p>
+    </header>
+
+        <section class="surface" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Fleet overview</h2>
+      <p class="score-formula">
+        Risk score is 0–10 (higher is more exposure), weighted from library readiness, SSH key exchange, TLS listeners, and classical identities.
+      </p>
+      <div class="overview-grid">
+        <div class="overview-score">
+          <div class="score-value hybrid">4.2 <span class="of">/ 10</span></div>
+          <span class="status status-hybrid"><span class="status-text">Medium average exposure</span></span>
+          <p class="score-copy">Average host risk across the scanned inventory. Open a host row for the per-host score and remediation cues.</p>
+        </div>
+        <figure class="chart">
+  <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Hosts by risk band">
+    <title>Hosts by risk band</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+                                <circle
+          class="chart-seg"
+          cx="80" cy="80" r="56"
+          fill="none"
+          stroke="#63993d"
+          stroke-width="18"
+          stroke-dasharray="219.91 131.95"
+          stroke-dashoffset="87.97"
+          transform="rotate(-90 80 80)">
+          <title>Low (0–3): 5</title>
+        </circle>
+                                              <circle
+          class="chart-seg"
+          cx="80" cy="80" r="56"
+          fill="none"
+          stroke="#37a3a3"
+          stroke-width="18"
+          stroke-dasharray="43.98 307.88"
+          stroke-dashoffset="-131.95"
+          transform="rotate(-90 80 80)">
+          <title>Medium (4–6): 1</title>
+        </circle>
+                                              <circle
+          class="chart-seg"
+          cx="80" cy="80" r="56"
+          fill="none"
+          stroke="#f0561d"
+          stroke-width="18"
+          stroke-dasharray="87.97 263.89"
+          stroke-dashoffset="-175.93"
+          transform="rotate(-90 80 80)">
+          <title>High (7–10): 2</title>
+        </circle>
+                      <text class="chart-center-value" x="80" y="76" text-anchor="middle">8</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">hosts</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Hosts by risk band</div>
+    <ul class="chart-legend">
+            <li>
+        <span class="swatch" style="background: #63993d"></span>
+        <span>Low (0–3)</span>
+        <span class="mono">5</span>
+      </li>
+            <li>
+        <span class="swatch" style="background: #37a3a3"></span>
+        <span>Medium (4–6)</span>
+        <span class="mono">1</span>
+      </li>
+            <li>
+        <span class="swatch" style="background: #f0561d"></span>
+        <span>High (7–10)</span>
+        <span class="mono">2</span>
+      </li>
+          </ul>
+  </figcaption>
+</figure>
+        <figure class="chart">
+  <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Library ML-KEM readiness">
+    <title>Library ML-KEM readiness</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+                                <circle
+          class="chart-seg"
+          cx="80" cy="80" r="56"
+          fill="none"
+          stroke="#63993d"
+          stroke-width="18"
+          stroke-dasharray="263.89 87.97"
+          stroke-dashoffset="87.97"
+          transform="rotate(-90 80 80)">
+          <title>ML-KEM available: 6</title>
+        </circle>
+                                              <circle
+          class="chart-seg"
+          cx="80" cy="80" r="56"
+          fill="none"
+          stroke="#f0561d"
+          stroke-width="18"
+          stroke-dasharray="87.97 263.89"
+          stroke-dashoffset="-175.93"
+          transform="rotate(-90 80 80)">
+          <title>No ML-KEM: 2</title>
+        </circle>
+                                      <text class="chart-center-value" x="80" y="76" text-anchor="middle">6</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">ready</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Library ML-KEM readiness</div>
+    <ul class="chart-legend">
+            <li>
+        <span class="swatch" style="background: #63993d"></span>
+        <span>ML-KEM available</span>
+        <span class="mono">6</span>
+      </li>
+            <li>
+        <span class="swatch" style="background: #f0561d"></span>
+        <span>No ML-KEM</span>
+        <span class="mono">2</span>
+      </li>
+            <li>
+        <span class="swatch" style="background: #a3a3a3"></span>
+        <span>Not confirmed</span>
+        <span class="mono">0</span>
+      </li>
+          </ul>
+  </figcaption>
+</figure>
+      </div>
+    </section>
+
+    <section class="surface" aria-labelledby="inventory-heading">
+      <h2 id="inventory-heading">Inventory</h2>
+            <table class="inventory">
+        <thead>
+          <tr>
+            <th scope="col">Host</th>
+            <th scope="col">Risk</th>
+            <th scope="col">Operating system</th>
+            <th scope="col">OpenSSL</th>
+            <th scope="col">Library</th>
+            <th scope="col">SSH key exchange</th>
+            <th scope="col">TLS listeners</th>
+            <th scope="col">Identities</th>
+          </tr>
+        </thead>
+        <tbody id="inventory-body">
+                                                                              <tr
+            data-host-row="glen"
+            data-host-index="0"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for glen"
+             aria-current="true">
+            <td><span class="host-name">glen</span></td>
+            <td>
+              <span class="score-pill">3</span>
+              <span class="status status-quantum_safe"><span class="status-text">Low</span></span>
+            </td>
+            <td>Red Hat Enterprise Linux 10.2 (Coughlan)</td>
+            <td class="mono">OpenSSL 3.5.5</td>
+            <td><span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span></td>
+            <td><span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span></td>
+            <td><span class="status status-hybrid"><span class="status-text">Hybrid KEX</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical identities</span></span></td>
+          </tr>
+                                                                              <tr
+            data-host-row="willow"
+            data-host-index="1"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for willow"
+            >
+            <td><span class="host-name">willow</span></td>
+            <td>
+              <span class="score-pill">2</span>
+              <span class="status status-quantum_safe"><span class="status-text">Low</span></span>
+            </td>
+            <td>Debian GNU/Linux 13 (trixie)</td>
+            <td class="mono">OpenSSL 3.5.7</td>
+            <td><span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span></td>
+            <td><span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span></td>
+            <td><span class="status status-unknown"><span class="status-text">No listeners</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical identities</span></span></td>
+          </tr>
+                                                                              <tr
+            data-host-row="cobalt"
+            data-host-index="2"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for cobalt"
+            >
+            <td><span class="host-name">cobalt</span></td>
+            <td>
+              <span class="score-pill">2</span>
+              <span class="status status-quantum_safe"><span class="status-text">Low</span></span>
+            </td>
+            <td>Debian GNU/Linux 13 (trixie)</td>
+            <td class="mono">OpenSSL 3.5.7</td>
+            <td><span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span></td>
+            <td><span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span></td>
+            <td><span class="status status-unknown"><span class="status-text">No listeners</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical identities</span></span></td>
+          </tr>
+                                                                              <tr
+            data-host-row="pine"
+            data-host-index="3"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for pine"
+            >
+            <td><span class="host-name">pine</span></td>
+            <td>
+              <span class="score-pill">5</span>
+              <span class="status status-hybrid"><span class="status-text">Medium</span></span>
+            </td>
+            <td>Red Hat Enterprise Linux 9.8 (Plow)</td>
+            <td class="mono">OpenSSL 3.5.8</td>
+            <td><span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical only</span></span></td>
+            <td><span class="status status-unknown"><span class="status-text">No listeners</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical identities</span></span></td>
+          </tr>
+                                                                              <tr
+            data-host-row="harbor"
+            data-host-index="4"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for harbor"
+            >
+            <td><span class="host-name">harbor</span></td>
+            <td>
+              <span class="score-pill">10</span>
+              <span class="status status-classical"><span class="status-text">High</span></span>
+            </td>
+            <td>Red Hat Enterprise Linux 10.0 (Coughlan)</td>
+            <td class="mono">OpenSSL 3.2.2</td>
+            <td><span class="status status-classical"><span class="status-text">No ML-KEM</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical only</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical KEX</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical identities</span></span></td>
+          </tr>
+                                                                              <tr
+            data-host-row="slate"
+            data-host-index="5"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for slate"
+            >
+            <td><span class="host-name">slate</span></td>
+            <td>
+              <span class="score-pill">8</span>
+              <span class="status status-classical"><span class="status-text">High</span></span>
+            </td>
+            <td>Debian GNU/Linux 12 (bookworm)</td>
+            <td class="mono">OpenSSL 3.0.22</td>
+            <td><span class="status status-classical"><span class="status-text">No ML-KEM</span></span></td>
+            <td><span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical KEX</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical identities</span></span></td>
+          </tr>
+                                                                              <tr
+            data-host-row="bramble"
+            data-host-index="6"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for bramble"
+            >
+            <td><span class="host-name">bramble</span></td>
+            <td>
+              <span class="score-pill">2</span>
+              <span class="status status-quantum_safe"><span class="status-text">Low</span></span>
+            </td>
+            <td>Debian GNU/Linux 13 (trixie)</td>
+            <td class="mono">OpenSSL 3.5.7</td>
+            <td><span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span></td>
+            <td><span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span></td>
+            <td><span class="status status-unknown"><span class="status-text">No listeners</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical identities</span></span></td>
+          </tr>
+                                                                              <tr
+            data-host-row="drift"
+            data-host-index="7"
+            tabindex="0"
+            role="button"
+            aria-label="Show details for drift"
+            >
+            <td><span class="host-name">drift</span></td>
+            <td>
+              <span class="score-pill">2</span>
+              <span class="status status-quantum_safe"><span class="status-text">Low</span></span>
+            </td>
+            <td>Red Hat Enterprise Linux 10.0 (Coughlan)</td>
+            <td class="mono">OpenSSL 3.5.8</td>
+            <td><span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span></td>
+            <td><span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span></td>
+            <td><span class="status status-unknown"><span class="status-text">No listeners</span></span></td>
+            <td><span class="status status-classical"><span class="status-text">Classical identities</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+            <div class="inventory-pager" data-page-size="5" aria-label="Inventory pages">
+        <span class="pager-status" id="inventory-page-status"></span>
+        <div class="pager-controls">
+          <button type="button" id="inventory-prev" aria-label="Previous inventory page">Previous</button>
+          <button type="button" id="inventory-next" aria-label="Next inventory page">Next</button>
+        </div>
+      </div>
+                </section>
+
+
+    <section class="surface" data-panel="glen">
+      <div class="host-header">
+        <div>
+          <h2>glen</h2>
+          <p class="meta">Red Hat Enterprise Linux 10.2 (Coughlan) · collected 2026-12-04T14:41:19Z</p>
+          <p class="score-formula">
+            Contribution: library 0, SSH 1, TLS 1, identities 2 (raw 4 / 12).
+          </p>
+        </div>
+        <figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="120" height="120" role="img" aria-label="Risk score 3 of 10, low">
+    <title>Risk score 3 of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="#63993d"
+      stroke-width="18"
+      stroke-dasharray="105.56 246.30"
+      stroke-dashoffset="87.97"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">3</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note"><span class="status status-quantum_safe"><span class="status-text">Low exposure</span></span></p>
+  </figcaption>
+</figure>
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          <span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span>
+          <p class="summary">OpenSSL advertises ML-KEM key-exchange groups and hybrid combinations.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          <span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span>
+          <p class="summary">sshd prefers mlkem768x25519-sha256 for key exchange.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          <span class="status status-hybrid"><span class="status-text">Hybrid KEX</span></span>
+          <p class="summary">Probed TLS services negotiated a hybrid key exchange; peer signatures remain classical.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          <span class="status status-classical"><span class="status-text">Classical identities</span></span>
+          <p class="summary">SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.</p>
+        </article>
+      </div>
+
+
+            <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+                    <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
+                    <li>Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.</li>
+                  </ul>
+      </div>
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)</td></tr>
+        <tr><th scope="row">PQC ready</th><td><span class="status status-quantum_safe"><span class="status-text">ML-KEM supported</span></span></td></tr>
+      </table>
+
+      <h4>Packages</h4>
+            <table class="data">
+        <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+                            <tr>
+            <td class="mono">openssl</td>
+            <td class="mono">3.5.5-4.el10_2</td>
+            <td>x86_64</td>
+            <td>rpm</td>
+          </tr>
+                                      <tr>
+            <td class="mono">openssl-libs</td>
+            <td class="mono">3.5.5-4.el10_2</td>
+            <td>x86_64</td>
+            <td>rpm</td>
+          </tr>
+                          </tbody>
+      </table>
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+            <div class="tag-list">
+                  <span class="tag tag-classical">secp256r1</span>
+                  <span class="tag tag-classical">secp384r1</span>
+                  <span class="tag tag-classical">secp521r1</span>
+                  <span class="tag tag-classical">x25519</span>
+                  <span class="tag tag-classical">x448</span>
+                  <span class="tag tag-classical">brainpoolP256r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP384r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP512r1tls13</span>
+                  <span class="tag tag-classical">ffdhe2048</span>
+                  <span class="tag tag-classical">ffdhe3072</span>
+                  <span class="tag tag-classical">ffdhe4096</span>
+                  <span class="tag tag-classical">ffdhe6144</span>
+                  <span class="tag tag-classical">ffdhe8192</span>
+                  <span class="tag tag-quantum_safe">MLKEM512</span>
+                  <span class="tag tag-quantum_safe">MLKEM768</span>
+                  <span class="tag tag-quantum_safe">MLKEM1024</span>
+                  <span class="tag tag-hybrid">SecP256r1MLKEM768</span>
+                  <span class="tag tag-hybrid">X25519MLKEM768</span>
+                  <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
+              </div>
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+  { 1.2.840.10045.2.1, EC, id-ecPublicKey } @ default
+  { 1.3.101.110, X25519 } @ default
+  { 1.3.101.111, X448 } @ default
+  { 2.16.840.1.101.3.4.4.1, id-alg-ml-kem-512, ML-KEM-512, MLKEM512 } @ default
+  { 2.16.840.1.101.3.4.4.2, id-alg-ml-kem-768, ML-KEM-768, MLKEM768 } @ default
+  { 2.16.840.1.101.3.4.4.3, id-alg-ml-kem-1024, ML-KEM-1024, MLKEM1024 } @ default
+  X25519MLKEM768 @ default
+  X448MLKEM1024 @ default
+  SecP256r1MLKEM768 @ default
+  SecP384r1MLKEM1024 @ default</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 3.5.5
+    status: active</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+            <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ed25519_key.pub</td>
+            <td>ED25519</td>
+            <td>256</td>
+            <td class="mono">SHA256:bqZ2Dj9gqh5XgoCZ2c544ErhLhR25e5jxUyX0/MzAVg</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ecdsa_key.pub</td>
+            <td>ECDSA</td>
+            <td>256</td>
+            <td class="mono">SHA256:MCOAoDE0Py/P//G4c7KHrLhtSXwvPB+hrKlhH/Qnl5k</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_rsa_key.pub</td>
+            <td>RSA</td>
+            <td>3072</td>
+            <td class="mono">SHA256:E4JVh8Ljp6l810Dg1gV4AmcuZNRUeDpA52jFD2xdOAI</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+                                                      <h4 class="mono">Ciphers</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">aes256-gcm@openssh.com</span>                                        <span class="tag tag-classical">chacha20-poly1305@openssh.com</span>                                        <span class="tag tag-classical">aes256-ctr</span>                                        <span class="tag tag-classical">aes128-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes128-ctr</span>                      </div>
+                                                          <h4 class="mono">MACs</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">hmac-sha2-256-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha1-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-128-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256</span>                                        <span class="tag tag-classical">hmac-sha1</span>                                        <span class="tag tag-classical">umac-128@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512</span>                      </div>
+                                                          <h4 class="mono">KexAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-hybrid">mlkem768x25519-sha256</span>                                        <span class="tag tag-hybrid">mlkem768nistp256-sha256</span>                                        <span class="tag tag-hybrid">mlkem1024nistp384-sha384</span>                                        <span class="tag tag-classical">curve25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256@libssh.org</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp521</span>                                        <span class="tag tag-classical">diffie-hellman-group-exchange-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group14-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group16-sha512</span>                                        <span class="tag tag-classical">diffie-hellman-group18-sha512</span>                      </div>
+                                                          <h4 class="mono">HostKeyAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">ecdsa-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ssh-ed25519</span>                                        <span class="tag tag-classical">ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-256</span>                                        <span class="tag tag-classical">rsa-sha2-256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512</span>                                        <span class="tag tag-classical">rsa-sha2-512-cert-v01@openssh.com</span>                      </div>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_rsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
+
+      <h3 class="section-title">Active TLS services</h3>
+            <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Port</th>
+            <th scope="col">Protocol</th>
+            <th scope="col">Cipher</th>
+            <th scope="col">Key exchange</th>
+            <th scope="col">KEX risk</th>
+            <th scope="col">Peer signature</th>
+          </tr>
+        </thead>
+        <tbody>
+                  <tr>
+            <td>443</td>
+            <td>TLSv1.3</td>
+            <td class="mono">unknown</td>
+            <td class="mono">X25519MLKEM768</td>
+            <td><span class="status status-quantum_safe"><span class="status-text">Quantum safe</span></span></td>
+            <td class="mono">rsa_pss_rsae_sha256</td>
+          </tr>
+                  <tr>
+            <td>8443</td>
+            <td>TLSv1.3</td>
+            <td class="mono">unknown</td>
+            <td class="mono">X25519MLKEM768</td>
+            <td><span class="status status-quantum_safe"><span class="status-text">Quantum safe</span></span></td>
+            <td class="mono">rsa_pss_rsae_sha256</td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">System certificates</h3>
+            <p class="empty">No certificates found on disk.</p>
+
+      <h3 class="section-title">System crypto policy</h3>
+            <table class="kv">
+        <tr><th scope="row">Profile</th><td class="mono">DEFAULT</td></tr>
+        <tr>
+          <th scope="row">FIPS mode</th>
+          <td>
+                          <span class="status status-unknown"><span class="status-text">Disabled</span></span>
+                                  </td>
+        </tr>
+              </table>
+
+            <h3 class="section-title">RPM post-quantum verification</h3>
+      <table class="kv">
+        <tr><th scope="row">RPM version</th><td class="mono">RPM version 4.19.1.1</td></tr>
+        <tr>
+          <th scope="row">pqrpm rpmkeys</th>
+          <td>
+                          <span class="status status-classical"><span class="status-text">Not installed</span></span>
+                      </td>
+        </tr>
+      </table>
+            <details>
+        <summary>Package query output</summary>
+        <pre>package dnf-plugin-multisig is not installed
+package python3-dnf-plugin-multisig is not installed
+package pqrpm is not installed</pre>
+      </details>
+
+
+          </section>
+
+    <section class="surface" data-panel="willow" hidden>
+      <div class="host-header">
+        <div>
+          <h2>willow</h2>
+          <p class="meta">Debian GNU/Linux 13 (trixie) · collected 2026-12-04T14:41:18Z</p>
+          <p class="score-formula">
+            Contribution: library 0, SSH 1, TLS 0, identities 2 (raw 3 / 12).
+          </p>
+        </div>
+        <figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="120" height="120" role="img" aria-label="Risk score 2 of 10, low">
+    <title>Risk score 2 of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="#63993d"
+      stroke-width="18"
+      stroke-dasharray="70.37 281.49"
+      stroke-dashoffset="87.97"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">2</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note"><span class="status status-quantum_safe"><span class="status-text">Low exposure</span></span></p>
+  </figcaption>
+</figure>
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          <span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span>
+          <p class="summary">OpenSSL advertises ML-KEM key-exchange groups and hybrid combinations.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          <span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span>
+          <p class="summary">sshd prefers mlkem768x25519-sha256 for key exchange.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          <span class="status status-unknown"><span class="status-text">No listeners</span></span>
+          <p class="summary">No listeners on the probed ports.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          <span class="status status-classical"><span class="status-text">Classical identities</span></span>
+          <p class="summary">SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.</p>
+        </article>
+      </div>
+
+
+            <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+                    <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
+                  </ul>
+      </div>
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)</td></tr>
+        <tr><th scope="row">PQC ready</th><td><span class="status status-quantum_safe"><span class="status-text">ML-KEM supported</span></span></td></tr>
+      </table>
+
+      <h4>Packages</h4>
+            <table class="data">
+        <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+                            <tr>
+            <td class="mono">openssl</td>
+            <td class="mono">3.5.7-1~deb13u3</td>
+            <td>amd64</td>
+            <td>apt</td>
+          </tr>
+                          </tbody>
+      </table>
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+            <div class="tag-list">
+                  <span class="tag tag-classical">secp256r1</span>
+                  <span class="tag tag-classical">secp384r1</span>
+                  <span class="tag tag-classical">secp521r1</span>
+                  <span class="tag tag-classical">x25519</span>
+                  <span class="tag tag-classical">x448</span>
+                  <span class="tag tag-classical">brainpoolP256r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP384r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP512r1tls13</span>
+                  <span class="tag tag-classical">ffdhe2048</span>
+                  <span class="tag tag-classical">ffdhe3072</span>
+                  <span class="tag tag-classical">ffdhe4096</span>
+                  <span class="tag tag-classical">ffdhe6144</span>
+                  <span class="tag tag-classical">ffdhe8192</span>
+                  <span class="tag tag-quantum_safe">MLKEM512</span>
+                  <span class="tag tag-quantum_safe">MLKEM768</span>
+                  <span class="tag tag-quantum_safe">MLKEM1024</span>
+                  <span class="tag tag-hybrid">SecP256r1MLKEM768</span>
+                  <span class="tag tag-hybrid">X25519MLKEM768</span>
+                  <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
+              </div>
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+  { 1.2.840.10045.2.1, EC, id-ecPublicKey } @ default
+  { 1.3.101.110, X25519 } @ default
+  { 1.3.101.111, X448 } @ default
+  { 2.16.840.1.101.3.4.4.1, id-alg-ml-kem-512, ML-KEM-512, MLKEM512 } @ default
+  { 2.16.840.1.101.3.4.4.2, id-alg-ml-kem-768, ML-KEM-768, MLKEM768 } @ default
+  { 2.16.840.1.101.3.4.4.3, id-alg-ml-kem-1024, ML-KEM-1024, MLKEM1024 } @ default
+  X25519MLKEM768 @ default
+  X448MLKEM1024 @ default
+  SecP256r1MLKEM768 @ default
+  SecP384r1MLKEM1024 @ default</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 3.5.7
+    status: active</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+            <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_rsa_key.pub</td>
+            <td>RSA</td>
+            <td>3072</td>
+            <td class="mono">SHA256:hyUdKVf8lKPIA4tpoJ+PIIdARbhr1Aw7ehB1LcOysNw</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ecdsa_key.pub</td>
+            <td>ECDSA</td>
+            <td>256</td>
+            <td class="mono">SHA256:tFLgl2He9EQ3FBf6y0RReSjdUSEQLgw7ARPvAdNctjw</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ed25519_key.pub</td>
+            <td>ED25519</td>
+            <td>256</td>
+            <td class="mono">SHA256:xAM+ewyw9Opb/TNG0F7u5WyBRTmcmjU0diY8pSLW/O4</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+                                                      <h4 class="mono">Ciphers</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">chacha20-poly1305@openssh.com</span>                                        <span class="tag tag-classical">aes128-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes256-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes128-ctr</span>                                        <span class="tag tag-classical">aes192-ctr</span>                                        <span class="tag tag-classical">aes256-ctr</span>                      </div>
+                                                          <h4 class="mono">MACs</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">umac-64-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-128-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha1-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-64@openssh.com</span>                                        <span class="tag tag-classical">umac-128@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256</span>                                        <span class="tag tag-classical">hmac-sha2-512</span>                                        <span class="tag tag-classical">hmac-sha1</span>                      </div>
+                                                          <h4 class="mono">KexAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-hybrid">mlkem768x25519-sha256</span>                                        <span class="tag tag-hybrid">sntrup761x25519-sha512</span>                                        <span class="tag tag-hybrid">sntrup761x25519-sha512@openssh.com</span>                                        <span class="tag tag-classical">curve25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256@libssh.org</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp521</span>                      </div>
+                                                          <h4 class="mono">HostKeyAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ssh-ed25519</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521</span>                                        <span class="tag tag-classical">sk-ssh-ed25519@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512</span>                                        <span class="tag tag-classical">rsa-sha2-256</span>                      </div>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_rsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
+
+      <h3 class="section-title">Active TLS services</h3>
+            <p class="empty">No listeners on the probed ports.</p>
+
+      <h3 class="section-title">System certificates</h3>
+            <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Path</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Public key</th>
+            <th scope="col">Size</th>
+            <th scope="col">Expires</th>
+            <th scope="col">Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssl/certs/ca-certificates.crt</td>
+            <td>CN=ACCVRAIZ1, OU=PKIACCV, O=ACCV, C=ES</td>
+            <td>rsaEncryption</td>
+            <td>4096</td>
+            <td>Dec 31 09:37:37 2030 GMT</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssl/certs/ssl-cert-snakeoil.pem</td>
+            <td>CN=willow.example.com</td>
+            <td>rsaEncryption</td>
+            <td>2048</td>
+            <td>Mar 15 20:46:45 2035 GMT</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">System crypto policy</h3>
+            <p class="empty">This operating system does not use crypto-policies.</p>
+
+
+
+          </section>
+
+    <section class="surface" data-panel="cobalt" hidden>
+      <div class="host-header">
+        <div>
+          <h2>cobalt</h2>
+          <p class="meta">Debian GNU/Linux 13 (trixie) · collected 2026-12-04T14:41:19Z</p>
+          <p class="score-formula">
+            Contribution: library 0, SSH 1, TLS 0, identities 2 (raw 3 / 12).
+          </p>
+        </div>
+        <figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="120" height="120" role="img" aria-label="Risk score 2 of 10, low">
+    <title>Risk score 2 of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="#63993d"
+      stroke-width="18"
+      stroke-dasharray="70.37 281.49"
+      stroke-dashoffset="87.97"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">2</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note"><span class="status status-quantum_safe"><span class="status-text">Low exposure</span></span></p>
+  </figcaption>
+</figure>
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          <span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span>
+          <p class="summary">OpenSSL advertises ML-KEM key-exchange groups and hybrid combinations.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          <span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span>
+          <p class="summary">sshd prefers mlkem768x25519-sha256 for key exchange.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          <span class="status status-unknown"><span class="status-text">No listeners</span></span>
+          <p class="summary">No listeners on the probed ports.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          <span class="status status-classical"><span class="status-text">Classical identities</span></span>
+          <p class="summary">SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.</p>
+        </article>
+      </div>
+
+
+            <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+                    <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
+                  </ul>
+      </div>
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)</td></tr>
+        <tr><th scope="row">PQC ready</th><td><span class="status status-quantum_safe"><span class="status-text">ML-KEM supported</span></span></td></tr>
+      </table>
+
+      <h4>Packages</h4>
+            <table class="data">
+        <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+                            <tr>
+            <td class="mono">openssl</td>
+            <td class="mono">3.5.7-1~deb13u3</td>
+            <td>amd64</td>
+            <td>apt</td>
+          </tr>
+                          </tbody>
+      </table>
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+            <div class="tag-list">
+                  <span class="tag tag-classical">secp256r1</span>
+                  <span class="tag tag-classical">secp384r1</span>
+                  <span class="tag tag-classical">secp521r1</span>
+                  <span class="tag tag-classical">x25519</span>
+                  <span class="tag tag-classical">x448</span>
+                  <span class="tag tag-classical">brainpoolP256r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP384r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP512r1tls13</span>
+                  <span class="tag tag-classical">ffdhe2048</span>
+                  <span class="tag tag-classical">ffdhe3072</span>
+                  <span class="tag tag-classical">ffdhe4096</span>
+                  <span class="tag tag-classical">ffdhe6144</span>
+                  <span class="tag tag-classical">ffdhe8192</span>
+                  <span class="tag tag-quantum_safe">MLKEM512</span>
+                  <span class="tag tag-quantum_safe">MLKEM768</span>
+                  <span class="tag tag-quantum_safe">MLKEM1024</span>
+                  <span class="tag tag-hybrid">SecP256r1MLKEM768</span>
+                  <span class="tag tag-hybrid">X25519MLKEM768</span>
+                  <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
+              </div>
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+  { 1.2.840.10045.2.1, EC, id-ecPublicKey } @ default
+  { 1.3.101.110, X25519 } @ default
+  { 1.3.101.111, X448 } @ default
+  { 2.16.840.1.101.3.4.4.1, id-alg-ml-kem-512, ML-KEM-512, MLKEM512 } @ default
+  { 2.16.840.1.101.3.4.4.2, id-alg-ml-kem-768, ML-KEM-768, MLKEM768 } @ default
+  { 2.16.840.1.101.3.4.4.3, id-alg-ml-kem-1024, ML-KEM-1024, MLKEM1024 } @ default
+  X25519MLKEM768 @ default
+  X448MLKEM1024 @ default
+  SecP256r1MLKEM768 @ default
+  SecP384r1MLKEM1024 @ default</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 3.5.7
+    status: active</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+            <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ecdsa_key.pub</td>
+            <td>ECDSA</td>
+            <td>256</td>
+            <td class="mono">SHA256:xPJpsmaOprNEbpmk4Cwl41Zba6ds/DPEHrKXAiOyqso</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_rsa_key.pub</td>
+            <td>RSA</td>
+            <td>3072</td>
+            <td class="mono">SHA256:yjktFBNErglbhl0DTdcyxu2i9F+GC+LegOJVETHKaj8</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ed25519_key.pub</td>
+            <td>ED25519</td>
+            <td>256</td>
+            <td class="mono">SHA256:vRRhGFqTZSO1lUDSk8jIhfr48EQgEbg+L0CvF7TacPs</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+                                                      <h4 class="mono">Ciphers</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">chacha20-poly1305@openssh.com</span>                                        <span class="tag tag-classical">aes128-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes256-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes128-ctr</span>                                        <span class="tag tag-classical">aes192-ctr</span>                                        <span class="tag tag-classical">aes256-ctr</span>                      </div>
+                                                          <h4 class="mono">MACs</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">umac-64-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-128-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha1-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-64@openssh.com</span>                                        <span class="tag tag-classical">umac-128@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256</span>                                        <span class="tag tag-classical">hmac-sha2-512</span>                                        <span class="tag tag-classical">hmac-sha1</span>                      </div>
+                                                          <h4 class="mono">KexAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-hybrid">mlkem768x25519-sha256</span>                                        <span class="tag tag-hybrid">sntrup761x25519-sha512</span>                                        <span class="tag tag-hybrid">sntrup761x25519-sha512@openssh.com</span>                                        <span class="tag tag-classical">curve25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256@libssh.org</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp521</span>                      </div>
+                                                          <h4 class="mono">HostKeyAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ssh-ed25519</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521</span>                                        <span class="tag tag-classical">sk-ssh-ed25519@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512</span>                                        <span class="tag tag-classical">rsa-sha2-256</span>                      </div>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_rsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
+
+      <h3 class="section-title">Active TLS services</h3>
+            <p class="empty">No listeners on the probed ports.</p>
+
+      <h3 class="section-title">System certificates</h3>
+            <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Path</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Public key</th>
+            <th scope="col">Size</th>
+            <th scope="col">Expires</th>
+            <th scope="col">Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssl/certs/ssl-cert-snakeoil.pem</td>
+            <td>CN=cobalt.example.com</td>
+            <td>rsaEncryption</td>
+            <td>2048</td>
+            <td>Mar 15 20:55:34 2035 GMT</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssl/certs/ca-certificates.crt</td>
+            <td>CN=ACCVRAIZ1, OU=PKIACCV, O=ACCV, C=ES</td>
+            <td>rsaEncryption</td>
+            <td>4096</td>
+            <td>Dec 31 09:37:37 2030 GMT</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">System crypto policy</h3>
+            <p class="empty">This operating system does not use crypto-policies.</p>
+
+
+
+          </section>
+
+    <section class="surface" data-panel="pine" hidden>
+      <div class="host-header">
+        <div>
+          <h2>pine</h2>
+          <p class="meta">Red Hat Enterprise Linux 9.8 (Plow) · collected 2026-12-04T14:41:20Z</p>
+          <p class="score-formula">
+            Contribution: library 0, SSH 4, TLS 0, identities 2 (raw 6 / 12).
+          </p>
+        </div>
+        <figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="120" height="120" role="img" aria-label="Risk score 5 of 10, medium">
+    <title>Risk score 5 of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="#37a3a3"
+      stroke-width="18"
+      stroke-dasharray="175.93 175.93"
+      stroke-dashoffset="87.97"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">5</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note"><span class="status status-hybrid"><span class="status-text">Medium exposure</span></span></p>
+  </figcaption>
+</figure>
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          <span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span>
+          <p class="summary">OpenSSL advertises ML-KEM key-exchange groups and hybrid combinations.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          <span class="status status-classical"><span class="status-text">Classical only</span></span>
+          <p class="summary">sshd key exchange is classical only; preferred algorithm is curve25519-sha256.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          <span class="status status-unknown"><span class="status-text">No listeners</span></span>
+          <p class="summary">No listeners on the probed ports.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          <span class="status status-classical"><span class="status-text">Classical identities</span></span>
+          <p class="summary">SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.</p>
+        </article>
+      </div>
+
+
+            <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+                    <li>Configure sshd to offer a hybrid key exchange such as mlkem768x25519-sha256, and prefer it when clients support it.</li>
+                    <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
+                    <li>Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.</li>
+                  </ul>
+      </div>
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.8 25 Aug 2026 (Library: OpenSSL 3.5.8 25 Aug 2026)</td></tr>
+        <tr><th scope="row">PQC ready</th><td><span class="status status-quantum_safe"><span class="status-text">ML-KEM supported</span></span></td></tr>
+      </table>
+
+      <h4>Packages</h4>
+            <table class="data">
+        <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+                            <tr>
+            <td class="mono">openssl</td>
+            <td class="mono">3.5.8-1.el9_8</td>
+            <td>x86_64</td>
+            <td>rpm</td>
+          </tr>
+                                      <tr>
+            <td class="mono">openssl-libs</td>
+            <td class="mono">3.5.8-1.el9_8</td>
+            <td>x86_64</td>
+            <td>rpm</td>
+          </tr>
+                          </tbody>
+      </table>
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+            <div class="tag-list">
+                  <span class="tag tag-classical">secp256r1</span>
+                  <span class="tag tag-classical">secp384r1</span>
+                  <span class="tag tag-classical">secp521r1</span>
+                  <span class="tag tag-classical">x25519</span>
+                  <span class="tag tag-classical">x448</span>
+                  <span class="tag tag-classical">brainpoolP256r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP384r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP512r1tls13</span>
+                  <span class="tag tag-classical">ffdhe2048</span>
+                  <span class="tag tag-classical">ffdhe3072</span>
+                  <span class="tag tag-classical">ffdhe4096</span>
+                  <span class="tag tag-classical">ffdhe6144</span>
+                  <span class="tag tag-classical">ffdhe8192</span>
+                  <span class="tag tag-quantum_safe">MLKEM512</span>
+                  <span class="tag tag-quantum_safe">MLKEM768</span>
+                  <span class="tag tag-quantum_safe">MLKEM1024</span>
+                  <span class="tag tag-hybrid">SecP256r1MLKEM768</span>
+                  <span class="tag tag-hybrid">X25519MLKEM768</span>
+                  <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
+              </div>
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+  { 1.2.840.10045.2.1, EC, id-ecPublicKey } @ default
+  { 1.3.101.110, X25519 } @ default
+  { 1.3.101.111, X448 } @ default
+  { 2.16.840.1.101.3.4.4.1, id-alg-ml-kem-512, ML-KEM-512, MLKEM512 } @ default
+  { 2.16.840.1.101.3.4.4.2, id-alg-ml-kem-768, ML-KEM-768, MLKEM768 } @ default
+  { 2.16.840.1.101.3.4.4.3, id-alg-ml-kem-1024, ML-KEM-1024, MLKEM1024 } @ default
+  X25519MLKEM768 @ default
+  X448MLKEM1024 @ default
+  SecP256r1MLKEM768 @ default
+  SecP384r1MLKEM1024 @ default</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 3.5.8
+    status: active</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+            <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ed25519_key.pub</td>
+            <td>ED25519</td>
+            <td>256</td>
+            <td class="mono">SHA256:UQMEEKvCkyA1PpyOUs8XroxlOs10ZC3Ij5AluL3basU</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ecdsa_key.pub</td>
+            <td>ECDSA</td>
+            <td>256</td>
+            <td class="mono">SHA256:YFGzghRhYMVMVKwNJsIweWdvPwSOwPZFxfPet8hkUTw</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_rsa_key.pub</td>
+            <td>RSA</td>
+            <td>3072</td>
+            <td class="mono">SHA256:YTmJGx2SV60p+RXLGq24goY2KraEF0znn39Tj3758ys</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+                                                      <h4 class="mono">Ciphers</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">aes256-gcm@openssh.com</span>                                        <span class="tag tag-classical">chacha20-poly1305@openssh.com</span>                                        <span class="tag tag-classical">aes256-ctr</span>                                        <span class="tag tag-classical">aes128-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes128-ctr</span>                      </div>
+                                                          <h4 class="mono">MACs</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">hmac-sha2-256-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha1-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-128-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256</span>                                        <span class="tag tag-classical">hmac-sha1</span>                                        <span class="tag tag-classical">umac-128@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512</span>                      </div>
+                                                          <h4 class="mono">KexAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">curve25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256@libssh.org</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp521</span>                                        <span class="tag tag-classical">diffie-hellman-group-exchange-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group14-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group16-sha512</span>                                        <span class="tag tag-classical">diffie-hellman-group18-sha512</span>                      </div>
+                                                          <h4 class="mono">HostKeyAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">ecdsa-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ssh-ed25519</span>                                        <span class="tag tag-classical">ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-256</span>                                        <span class="tag tag-classical">rsa-sha2-256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512</span>                                        <span class="tag tag-classical">rsa-sha2-512-cert-v01@openssh.com</span>                      </div>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_rsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
+
+      <h3 class="section-title">Active TLS services</h3>
+            <p class="empty">No listeners on the probed ports.</p>
+
+      <h3 class="section-title">System certificates</h3>
+            <p class="empty">No certificates found on disk.</p>
+
+      <h3 class="section-title">System crypto policy</h3>
+            <table class="kv">
+        <tr><th scope="row">Profile</th><td class="mono">DEFAULT</td></tr>
+        <tr>
+          <th scope="row">FIPS mode</th>
+          <td>
+                          <span class="status status-unknown"><span class="status-text">Disabled</span></span>
+                                      <span class="mono"> — Installation of FIPS modules is not completed.
+FIPS mode is disabled.</span>
+                      </td>
+        </tr>
+              </table>
+
+            <h3 class="section-title">RPM post-quantum verification</h3>
+      <table class="kv">
+        <tr><th scope="row">RPM version</th><td class="mono">RPM version 4.16.1.3</td></tr>
+        <tr>
+          <th scope="row">pqrpm rpmkeys</th>
+          <td>
+                          <span class="status status-classical"><span class="status-text">Not installed</span></span>
+                      </td>
+        </tr>
+      </table>
+            <details>
+        <summary>Package query output</summary>
+        <pre>package dnf-plugin-multisig is not installed
+package python3-dnf-plugin-multisig is not installed
+package pqrpm is not installed</pre>
+      </details>
+
+
+          </section>
+
+    <section class="surface" data-panel="harbor" hidden>
+      <div class="host-header">
+        <div>
+          <h2>harbor</h2>
+          <p class="meta">Red Hat Enterprise Linux 10.0 (Coughlan) · collected 2026-12-04T14:41:19Z</p>
+          <p class="score-formula">
+            Contribution: library 3, SSH 4, TLS 3, identities 2 (raw 12 / 12).
+          </p>
+        </div>
+        <figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="120" height="120" role="img" aria-label="Risk score 10 of 10, high">
+    <title>Risk score 10 of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="#f0561d"
+      stroke-width="18"
+      stroke-dasharray="351.86 0.00"
+      stroke-dashoffset="87.97"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">10</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note"><span class="status status-classical"><span class="status-text">High exposure</span></span></p>
+  </figcaption>
+</figure>
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          <span class="status status-classical"><span class="status-text">No ML-KEM</span></span>
+          <p class="summary">OpenSSL does not advertise ML-KEM (TLS 1.3 groups query failed with rc 1).</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          <span class="status status-classical"><span class="status-text">Classical only</span></span>
+          <p class="summary">sshd key exchange is classical only; preferred algorithm is curve25519-sha256.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          <span class="status status-classical"><span class="status-text">Classical KEX</span></span>
+          <p class="summary">Probed TLS services negotiated classical key exchange only.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          <span class="status status-classical"><span class="status-text">Classical identities</span></span>
+          <p class="summary">SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.</p>
+        </article>
+      </div>
+
+
+            <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+                    <li>Upgrade OpenSSL (or the platform crypto stack) so ML-KEM groups are available.</li>
+                    <li>Configure sshd to offer a hybrid key exchange such as mlkem768x25519-sha256, and prefer it when clients support it.</li>
+                    <li>Enable hybrid or ML-KEM groups on TLS listeners so negotiated key exchange is quantum-resistant.</li>
+                    <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
+                    <li>Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.</li>
+                  </ul>
+      </div>
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.2.2 4 Jun 2024 (Library: OpenSSL 3.2.2 4 Jun 2024)</td></tr>
+        <tr><th scope="row">PQC ready</th><td><span class="status status-classical"><span class="status-text">No ML-KEM</span></span></td></tr>
+      </table>
+
+      <h4>Packages</h4>
+            <table class="data">
+        <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+                            <tr>
+            <td class="mono">openssl</td>
+            <td class="mono">3.2.2-16.el10_0.4</td>
+            <td>x86_64</td>
+            <td>rpm</td>
+          </tr>
+                                      <tr>
+            <td class="mono">openssl-libs</td>
+            <td class="mono">3.2.2-16.el10_0.4</td>
+            <td>x86_64</td>
+            <td>rpm</td>
+          </tr>
+                          </tbody>
+      </table>
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+            <p class="empty">Groups command failed (rc 1).</p>
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+  { 1.2.840.10045.2.1, EC, id-ecPublicKey } @ default
+  { 1.3.101.110, X25519 } @ default
+  { 1.3.101.111, X448 } @ default</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 3.2.2
+    status: active</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+            <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ecdsa_key.pub</td>
+            <td>ECDSA</td>
+            <td>256</td>
+            <td class="mono">SHA256:xM/uZs6tFR8dXzm0XyHdBCLVwKQLEDpyOcaBNq9vhoM</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ed25519_key.pub</td>
+            <td>ED25519</td>
+            <td>256</td>
+            <td class="mono">SHA256:ebEtjQZON1afatpzFIZMgVd9Kn+D5fMSdU+ioklkd7g</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_rsa_key.pub</td>
+            <td>RSA</td>
+            <td>3072</td>
+            <td class="mono">SHA256:eEikwX6oplXnR+tWA0u4OEB/xgoBNnUZoLo5F7lAbpc</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+                                                      <h4 class="mono">Ciphers</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">aes256-gcm@openssh.com</span>                                        <span class="tag tag-classical">chacha20-poly1305@openssh.com</span>                                        <span class="tag tag-classical">aes256-ctr</span>                                        <span class="tag tag-classical">aes128-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes128-ctr</span>                      </div>
+                                                          <h4 class="mono">MACs</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">hmac-sha2-256-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha1-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-128-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256</span>                                        <span class="tag tag-classical">hmac-sha1</span>                                        <span class="tag tag-classical">umac-128@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512</span>                      </div>
+                                                          <h4 class="mono">KexAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">curve25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256@libssh.org</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp521</span>                                        <span class="tag tag-classical">diffie-hellman-group-exchange-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group14-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group16-sha512</span>                                        <span class="tag tag-classical">diffie-hellman-group18-sha512</span>                      </div>
+                                                          <h4 class="mono">HostKeyAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">ecdsa-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ssh-ed25519</span>                                        <span class="tag tag-classical">ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-256</span>                                        <span class="tag tag-classical">rsa-sha2-256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512</span>                                        <span class="tag tag-classical">rsa-sha2-512-cert-v01@openssh.com</span>                      </div>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_rsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
+
+      <h3 class="section-title">Active TLS services</h3>
+            <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Port</th>
+            <th scope="col">Protocol</th>
+            <th scope="col">Cipher</th>
+            <th scope="col">Key exchange</th>
+            <th scope="col">KEX risk</th>
+            <th scope="col">Peer signature</th>
+          </tr>
+        </thead>
+        <tbody>
+                  <tr>
+            <td>8443</td>
+            <td>TLSv1.3</td>
+            <td class="mono">TLS_AES_256_GCM_SHA384</td>
+            <td class="mono">X25519, 253 bits</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+            <td class="mono">ECDSA</td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">System certificates</h3>
+            <p class="empty">No certificates found on disk.</p>
+
+      <h3 class="section-title">System crypto policy</h3>
+            <table class="kv">
+        <tr><th scope="row">Profile</th><td class="mono">DEFAULT</td></tr>
+        <tr>
+          <th scope="row">FIPS mode</th>
+          <td>
+                          <span class="status status-unknown"><span class="status-text">Disabled</span></span>
+                                  </td>
+        </tr>
+              </table>
+
+            <h3 class="section-title">RPM post-quantum verification</h3>
+      <table class="kv">
+        <tr><th scope="row">RPM version</th><td class="mono">RPM version 4.19.1.1</td></tr>
+        <tr>
+          <th scope="row">pqrpm rpmkeys</th>
+          <td>
+                          <span class="status status-classical"><span class="status-text">Not installed</span></span>
+                      </td>
+        </tr>
+      </table>
+            <details>
+        <summary>Package query output</summary>
+        <pre>package dnf-plugin-multisig is not installed
+package python3-dnf-plugin-multisig is not installed
+package pqrpm is not installed</pre>
+      </details>
+
+
+          </section>
+
+    <section class="surface" data-panel="slate" hidden>
+      <div class="host-header">
+        <div>
+          <h2>slate</h2>
+          <p class="meta">Debian GNU/Linux 12 (bookworm) · collected 2026-12-04T14:41:21Z</p>
+          <p class="score-formula">
+            Contribution: library 3, SSH 1, TLS 3, identities 2 (raw 9 / 12).
+          </p>
+        </div>
+        <figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="120" height="120" role="img" aria-label="Risk score 8 of 10, high">
+    <title>Risk score 8 of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="#f0561d"
+      stroke-width="18"
+      stroke-dasharray="281.49 70.37"
+      stroke-dashoffset="87.97"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">8</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note"><span class="status status-classical"><span class="status-text">High exposure</span></span></p>
+  </figcaption>
+</figure>
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          <span class="status status-classical"><span class="status-text">No ML-KEM</span></span>
+          <p class="summary">OpenSSL does not advertise ML-KEM (TLS 1.3 groups query failed with rc 1).</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          <span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span>
+          <p class="summary">sshd prefers sntrup761x25519-sha512 for key exchange.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          <span class="status status-classical"><span class="status-text">Classical KEX</span></span>
+          <p class="summary">Probed TLS services negotiated classical key exchange only.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          <span class="status status-classical"><span class="status-text">Classical identities</span></span>
+          <p class="summary">SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.</p>
+        </article>
+      </div>
+
+
+            <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+                    <li>Upgrade OpenSSL (or the platform crypto stack) so ML-KEM groups are available.</li>
+                    <li>Enable hybrid or ML-KEM groups on TLS listeners so negotiated key exchange is quantum-resistant.</li>
+                    <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
+                  </ul>
+      </div>
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)</td></tr>
+        <tr><th scope="row">PQC ready</th><td><span class="status status-classical"><span class="status-text">No ML-KEM</span></span></td></tr>
+      </table>
+
+      <h4>Packages</h4>
+            <p class="empty">No OpenSSL packages recorded.</p>
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+            <p class="empty">Groups command failed (rc 1).</p>
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 3.0.22
+    status: active</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+            <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ed25519_key.pub</td>
+            <td>ED25519</td>
+            <td>256</td>
+            <td class="mono">SHA256:8uE/tkvToKm99+u4j7GLpUc54jMg/NOzAAt6DQ/NgMs</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_rsa_key.pub</td>
+            <td>RSA</td>
+            <td>3072</td>
+            <td class="mono">SHA256:UnvLavGI5KzH8IVZuDWe1MEqr9/j0xhiXSC2BJEoljU</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ecdsa_key.pub</td>
+            <td>ECDSA</td>
+            <td>256</td>
+            <td class="mono">SHA256:UU4UCKQNTDoXTneRJuP14f4dEAvGe6mFrbYfFQWsOJo</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+                                                      <h4 class="mono">Ciphers</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">chacha20-poly1305@openssh.com</span>                                        <span class="tag tag-classical">aes128-ctr</span>                                        <span class="tag tag-classical">aes192-ctr</span>                                        <span class="tag tag-classical">aes256-ctr</span>                                        <span class="tag tag-classical">aes128-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes256-gcm@openssh.com</span>                      </div>
+                                                          <h4 class="mono">MACs</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">umac-64-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-128-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha1-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-64@openssh.com</span>                                        <span class="tag tag-classical">umac-128@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256</span>                                        <span class="tag tag-classical">hmac-sha2-512</span>                                        <span class="tag tag-classical">hmac-sha1</span>                      </div>
+                                                          <h4 class="mono">KexAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-hybrid">sntrup761x25519-sha512</span>                                        <span class="tag tag-hybrid">sntrup761x25519-sha512@openssh.com</span>                                        <span class="tag tag-classical">curve25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256@libssh.org</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp521</span>                                        <span class="tag tag-classical">diffie-hellman-group-exchange-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group16-sha512</span>                                        <span class="tag tag-classical">diffie-hellman-group18-sha512</span>                                        <span class="tag tag-classical">diffie-hellman-group14-sha256</span>                      </div>
+                                                          <h4 class="mono">HostKeyAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ssh-ed25519</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521</span>                                        <span class="tag tag-classical">sk-ssh-ed25519@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512</span>                                        <span class="tag tag-classical">rsa-sha2-256</span>                      </div>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_rsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
+
+      <h3 class="section-title">Active TLS services</h3>
+            <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Port</th>
+            <th scope="col">Protocol</th>
+            <th scope="col">Cipher</th>
+            <th scope="col">Key exchange</th>
+            <th scope="col">KEX risk</th>
+            <th scope="col">Peer signature</th>
+          </tr>
+        </thead>
+        <tbody>
+                  <tr>
+            <td>443</td>
+            <td>unknown</td>
+            <td class="mono">unknown</td>
+            <td class="mono">X25519, 253 bits</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+            <td class="mono">RSA-PSS</td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">System certificates</h3>
+            <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Path</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Public key</th>
+            <th scope="col">Size</th>
+            <th scope="col">Expires</th>
+            <th scope="col">Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssl/certs/ca-certificates.crt</td>
+            <td>CN = ACCVRAIZ1, OU = PKIACCV, O = ACCV, C = ES</td>
+            <td>rsaEncryption</td>
+            <td>4096</td>
+            <td>Dec 31 09:37:37 2030 GMT</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssl/certs/ssl-cert-snakeoil.pem</td>
+            <td>CN = slate.example.com</td>
+            <td>rsaEncryption</td>
+            <td>2048</td>
+            <td>Oct 21 18:20:36 2036 GMT</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">System crypto policy</h3>
+            <p class="empty">This operating system does not use crypto-policies.</p>
+
+
+
+          </section>
+
+    <section class="surface" data-panel="bramble" hidden>
+      <div class="host-header">
+        <div>
+          <h2>bramble</h2>
+          <p class="meta">Debian GNU/Linux 13 (trixie) · collected 2026-12-04T14:41:28Z</p>
+          <p class="score-formula">
+            Contribution: library 0, SSH 1, TLS 0, identities 2 (raw 3 / 12).
+          </p>
+        </div>
+        <figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="120" height="120" role="img" aria-label="Risk score 2 of 10, low">
+    <title>Risk score 2 of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="#63993d"
+      stroke-width="18"
+      stroke-dasharray="70.37 281.49"
+      stroke-dashoffset="87.97"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">2</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note"><span class="status status-quantum_safe"><span class="status-text">Low exposure</span></span></p>
+  </figcaption>
+</figure>
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          <span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span>
+          <p class="summary">OpenSSL advertises ML-KEM key-exchange groups and hybrid combinations.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          <span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span>
+          <p class="summary">sshd prefers mlkem768x25519-sha256 for key exchange.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          <span class="status status-unknown"><span class="status-text">No listeners</span></span>
+          <p class="summary">No listeners on the probed ports.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          <span class="status status-classical"><span class="status-text">Classical identities</span></span>
+          <p class="summary">SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.</p>
+        </article>
+      </div>
+
+
+            <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+                    <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
+                  </ul>
+      </div>
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)</td></tr>
+        <tr><th scope="row">PQC ready</th><td><span class="status status-quantum_safe"><span class="status-text">ML-KEM supported</span></span></td></tr>
+      </table>
+
+      <h4>Packages</h4>
+            <table class="data">
+        <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+                            <tr>
+            <td class="mono">openssl</td>
+            <td class="mono">3.5.7-1~deb13u2+rpt1</td>
+            <td>arm64</td>
+            <td>apt</td>
+          </tr>
+                          </tbody>
+      </table>
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+            <div class="tag-list">
+                  <span class="tag tag-classical">secp256r1</span>
+                  <span class="tag tag-classical">secp384r1</span>
+                  <span class="tag tag-classical">secp521r1</span>
+                  <span class="tag tag-classical">x25519</span>
+                  <span class="tag tag-classical">x448</span>
+                  <span class="tag tag-classical">brainpoolP256r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP384r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP512r1tls13</span>
+                  <span class="tag tag-classical">ffdhe2048</span>
+                  <span class="tag tag-classical">ffdhe3072</span>
+                  <span class="tag tag-classical">ffdhe4096</span>
+                  <span class="tag tag-classical">ffdhe6144</span>
+                  <span class="tag tag-classical">ffdhe8192</span>
+                  <span class="tag tag-quantum_safe">MLKEM512</span>
+                  <span class="tag tag-quantum_safe">MLKEM768</span>
+                  <span class="tag tag-quantum_safe">MLKEM1024</span>
+                  <span class="tag tag-hybrid">SecP256r1MLKEM768</span>
+                  <span class="tag tag-hybrid">X25519MLKEM768</span>
+                  <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
+              </div>
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+  { 1.2.840.10045.2.1, EC, id-ecPublicKey } @ default
+  { 1.3.101.110, X25519 } @ default
+  { 1.3.101.111, X448 } @ default
+  { 2.16.840.1.101.3.4.4.1, id-alg-ml-kem-512, ML-KEM-512, MLKEM512 } @ default
+  { 2.16.840.1.101.3.4.4.2, id-alg-ml-kem-768, ML-KEM-768, MLKEM768 } @ default
+  { 2.16.840.1.101.3.4.4.3, id-alg-ml-kem-1024, ML-KEM-1024, MLKEM1024 } @ default
+  X25519MLKEM768 @ default
+  X448MLKEM1024 @ default
+  SecP256r1MLKEM768 @ default
+  SecP384r1MLKEM1024 @ default</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 3.5.7
+    status: active</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+            <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_rsa_key.pub</td>
+            <td>RSA</td>
+            <td>3072</td>
+            <td class="mono">SHA256:6T8zmB/qKK2mPnbcOdLx1fGcTCyOM8nj0HqhMWYzkMY</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ed25519_key.pub</td>
+            <td>ED25519</td>
+            <td>256</td>
+            <td class="mono">SHA256:BaPqvBySqolhwAvgUKrKSwCda72uzJELJ+0J/CRxXjk</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ecdsa_key.pub</td>
+            <td>ECDSA</td>
+            <td>256</td>
+            <td class="mono">SHA256:sZMhfn1i1s1Ri7Mp+QIAuhdTh3neZLgUvkg/Ctm6InE</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+                                                      <h4 class="mono">Ciphers</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">chacha20-poly1305@openssh.com</span>                                        <span class="tag tag-classical">aes128-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes256-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes128-ctr</span>                                        <span class="tag tag-classical">aes192-ctr</span>                                        <span class="tag tag-classical">aes256-ctr</span>                      </div>
+                                                          <h4 class="mono">MACs</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">umac-64-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-128-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha1-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-64@openssh.com</span>                                        <span class="tag tag-classical">umac-128@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256</span>                                        <span class="tag tag-classical">hmac-sha2-512</span>                                        <span class="tag tag-classical">hmac-sha1</span>                      </div>
+                                                          <h4 class="mono">KexAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-hybrid">mlkem768x25519-sha256</span>                                        <span class="tag tag-hybrid">sntrup761x25519-sha512</span>                                        <span class="tag tag-hybrid">sntrup761x25519-sha512@openssh.com</span>                                        <span class="tag tag-classical">curve25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256@libssh.org</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp521</span>                      </div>
+                                                          <h4 class="mono">HostKeyAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ssh-ed25519</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521</span>                                        <span class="tag tag-classical">sk-ssh-ed25519@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512</span>                                        <span class="tag tag-classical">rsa-sha2-256</span>                      </div>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_rsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
+
+      <h3 class="section-title">Active TLS services</h3>
+            <p class="empty">No listeners on the probed ports.</p>
+
+      <h3 class="section-title">System certificates</h3>
+            <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Path</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Public key</th>
+            <th scope="col">Size</th>
+            <th scope="col">Expires</th>
+            <th scope="col">Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssl/certs/ca-certificates.crt</td>
+            <td>CN=ACCVRAIZ1, OU=PKIACCV, O=ACCV, C=ES</td>
+            <td>rsaEncryption</td>
+            <td>4096</td>
+            <td>Dec 31 09:37:37 2030 GMT</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">System crypto policy</h3>
+            <p class="empty">This operating system does not use crypto-policies.</p>
+
+
+
+          </section>
+
+    <section class="surface" data-panel="drift" hidden>
+      <div class="host-header">
+        <div>
+          <h2>drift</h2>
+          <p class="meta">Red Hat Enterprise Linux 10.0 (Coughlan) · collected 2026-12-04T14:41:22Z</p>
+          <p class="score-formula">
+            Contribution: library 0, SSH 1, TLS 0, identities 2 (raw 3 / 12).
+          </p>
+        </div>
+        <figure class="chart chart-score">
+  <svg viewBox="0 0 160 160" width="120" height="120" role="img" aria-label="Risk score 2 of 10, low">
+    <title>Risk score 2 of 10</title>
+    <circle class="chart-track" cx="80" cy="80" r="56" fill="none" stroke-width="18"></circle>
+    <circle
+      class="chart-seg"
+      cx="80" cy="80" r="56"
+      fill="none"
+      stroke="#63993d"
+      stroke-width="18"
+      stroke-dasharray="70.37 281.49"
+      stroke-dashoffset="87.97"
+      transform="rotate(-90 80 80)"></circle>
+    <text class="chart-center-value" x="80" y="76" text-anchor="middle">2</text>
+    <text class="chart-center-label" x="80" y="96" text-anchor="middle">of 10</text>
+  </svg>
+  <figcaption>
+    <div class="chart-title">Host risk score</div>
+    <p class="chart-note"><span class="status status-quantum_safe"><span class="status-text">Low exposure</span></span></p>
+  </figcaption>
+</figure>
+      </div>
+
+      <h3 class="section-title">Assessments</h3>
+      <div class="assess-grid">
+        <article class="assess-card">
+          <div class="title">Library</div>
+          <span class="status status-quantum_safe"><span class="status-text">ML-KEM available</span></span>
+          <p class="summary">OpenSSL advertises ML-KEM key-exchange groups and hybrid combinations.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">SSH key exchange</div>
+          <span class="status status-hybrid"><span class="status-text">Hybrid preferred</span></span>
+          <p class="summary">sshd prefers mlkem768x25519-sha256 for key exchange.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">TLS listeners</div>
+          <span class="status status-unknown"><span class="status-text">No listeners</span></span>
+          <p class="summary">No listeners on the probed ports.</p>
+        </article>
+        <article class="assess-card">
+          <div class="title">Identities</div>
+          <span class="status status-classical"><span class="status-text">Classical identities</span></span>
+          <p class="summary">SSH host keys and certificates use classical public keys. That is an authentication concern; it does not, by itself, expose recorded sessions the way classical key exchange does.</p>
+        </article>
+      </div>
+
+
+            <div class="actions">
+        <h3>What to do next</h3>
+        <ul>
+                    <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
+                    <li>Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.</li>
+                  </ul>
+      </div>
+
+      <h3 class="section-title">OpenSSL runtime</h3>
+      <table class="kv">
+        <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.8 25 Aug 2026 (Library: OpenSSL 3.5.8 25 Aug 2026)</td></tr>
+        <tr><th scope="row">PQC ready</th><td><span class="status status-quantum_safe"><span class="status-text">ML-KEM supported</span></span></td></tr>
+      </table>
+
+      <h4>Packages</h4>
+            <table class="data">
+        <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Architecture</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+                            <tr>
+            <td class="mono">openssl</td>
+            <td class="mono">3.5.8-2.el10_2</td>
+            <td>x86_64</td>
+            <td>rpm</td>
+          </tr>
+                                      <tr>
+            <td class="mono">openssl-libs</td>
+            <td class="mono">3.5.8-2.el10_2</td>
+            <td>x86_64</td>
+            <td>rpm</td>
+          </tr>
+                          </tbody>
+      </table>
+
+      <h4>TLS 1.3 key-exchange groups</h4>
+            <div class="tag-list">
+                  <span class="tag tag-classical">secp256r1</span>
+                  <span class="tag tag-classical">secp384r1</span>
+                  <span class="tag tag-classical">secp521r1</span>
+                  <span class="tag tag-classical">x25519</span>
+                  <span class="tag tag-classical">x448</span>
+                  <span class="tag tag-classical">brainpoolP256r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP384r1tls13</span>
+                  <span class="tag tag-classical">brainpoolP512r1tls13</span>
+                  <span class="tag tag-classical">ffdhe2048</span>
+                  <span class="tag tag-classical">ffdhe3072</span>
+                  <span class="tag tag-classical">ffdhe4096</span>
+                  <span class="tag tag-classical">ffdhe6144</span>
+                  <span class="tag tag-classical">ffdhe8192</span>
+                  <span class="tag tag-quantum_safe">MLKEM512</span>
+                  <span class="tag tag-quantum_safe">MLKEM768</span>
+                  <span class="tag tag-quantum_safe">MLKEM1024</span>
+                  <span class="tag tag-hybrid">SecP256r1MLKEM768</span>
+                  <span class="tag tag-hybrid">X25519MLKEM768</span>
+                  <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
+              </div>
+
+      <details>
+        <summary>KEM algorithms (command output)</summary>
+        <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+  { 1.2.840.10045.2.1, EC, id-ecPublicKey } @ default
+  { 1.3.101.110, X25519 } @ default
+  { 1.3.101.111, X448 } @ default
+  { 2.16.840.1.101.3.4.4.1, id-alg-ml-kem-512, ML-KEM-512, MLKEM512 } @ default
+  { 2.16.840.1.101.3.4.4.2, id-alg-ml-kem-768, ML-KEM-768, MLKEM768 } @ default
+  { 2.16.840.1.101.3.4.4.3, id-alg-ml-kem-1024, ML-KEM-1024, MLKEM1024 } @ default
+  X25519MLKEM768 @ default
+  X448MLKEM1024 @ default
+  SecP256r1MLKEM768 @ default
+  SecP384r1MLKEM1024 @ default</pre>
+      </details>
+      <details>
+        <summary>Providers (command output)</summary>
+        <pre>Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 3.5.8
+    status: active</pre>
+      </details>
+
+      <h3 class="section-title">SSH host keys</h3>
+            <table class="data">
+        <thead><tr><th scope="col">Path</th><th scope="col">Algorithm</th><th scope="col">Bits</th><th scope="col">Fingerprint</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ecdsa_key.pub</td>
+            <td>ECDSA</td>
+            <td>256</td>
+            <td class="mono">SHA256:CnNJj0DvJU4JzSttDf5xnC73gR5WJsvlUkHh00rIgVk</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_ed25519_key.pub</td>
+            <td>ED25519</td>
+            <td>256</td>
+            <td class="mono">SHA256:uaPk6nyuQ8F6X7PRp9gdk0hymcnqlKK2Wbn38WlGEnE</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                  <tr>
+            <td class="mono">/etc/ssh/ssh_host_rsa_key.pub</td>
+            <td>RSA</td>
+            <td>3072</td>
+            <td class="mono">SHA256:XL544Yw1iQYYBqcqCffTLvkL2xUJu9ImawzsiQKl754</td>
+            <td><span class="status status-classical"><span class="status-text">Classical</span></span></td>
+          </tr>
+                </tbody>
+      </table>
+
+      <h3 class="section-title">SSH daemon configuration</h3>
+                                                      <h4 class="mono">Ciphers</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">aes256-gcm@openssh.com</span>                                        <span class="tag tag-classical">chacha20-poly1305@openssh.com</span>                                        <span class="tag tag-classical">aes256-ctr</span>                                        <span class="tag tag-classical">aes128-gcm@openssh.com</span>                                        <span class="tag tag-classical">aes128-ctr</span>                      </div>
+                                                          <h4 class="mono">MACs</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">hmac-sha2-256-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha1-etm@openssh.com</span>                                        <span class="tag tag-classical">umac-128-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512-etm@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-256</span>                                        <span class="tag tag-classical">hmac-sha1</span>                                        <span class="tag tag-classical">umac-128@openssh.com</span>                                        <span class="tag tag-classical">hmac-sha2-512</span>                      </div>
+                                                          <h4 class="mono">KexAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-hybrid">mlkem768x25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256</span>                                        <span class="tag tag-classical">curve25519-sha256@libssh.org</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdh-sha2-nistp521</span>                                        <span class="tag tag-classical">diffie-hellman-group-exchange-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group14-sha256</span>                                        <span class="tag tag-classical">diffie-hellman-group16-sha512</span>                                        <span class="tag tag-classical">diffie-hellman-group18-sha512</span>                      </div>
+                                                          <h4 class="mono">HostKeyAlgorithms</h4>
+                    <div class="tag-list">
+                                        <span class="tag tag-classical">ecdsa-sha2-nistp256</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256@openssh.com</span>                                        <span class="tag tag-classical">sk-ecdsa-sha2-nistp256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp384-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521</span>                                        <span class="tag tag-classical">ecdsa-sha2-nistp521-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">ssh-ed25519</span>                                        <span class="tag tag-classical">ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519@openssh.com</span>                                        <span class="tag tag-classical">sk-ssh-ed25519-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-256</span>                                        <span class="tag tag-classical">rsa-sha2-256-cert-v01@openssh.com</span>                                        <span class="tag tag-classical">rsa-sha2-512</span>                                        <span class="tag tag-classical">rsa-sha2-512-cert-v01@openssh.com</span>                      </div>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_rsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
+                                                          <h4 class="mono">HostKey</h4>
+                    <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
+
+      <h3 class="section-title">Active TLS services</h3>
+            <p class="empty">No listeners on the probed ports.</p>
+
+      <h3 class="section-title">System certificates</h3>
+            <p class="empty">No certificates found on disk.</p>
+
+      <h3 class="section-title">System crypto policy</h3>
+            <table class="kv">
+        <tr><th scope="row">Profile</th><td class="mono">DEFAULT</td></tr>
+        <tr>
+          <th scope="row">FIPS mode</th>
+          <td>
+                          <span class="status status-unknown"><span class="status-text">Disabled</span></span>
+                                  </td>
+        </tr>
+              </table>
+
+            <h3 class="section-title">RPM post-quantum verification</h3>
+      <table class="kv">
+        <tr><th scope="row">RPM version</th><td class="mono">RPM version 4.19.1.1</td></tr>
+        <tr>
+          <th scope="row">pqrpm rpmkeys</th>
+          <td>
+                          <span class="status status-classical"><span class="status-text">Not installed</span></span>
+                      </td>
+        </tr>
+      </table>
+            <details>
+        <summary>Package query output</summary>
+        <pre>package dnf-plugin-multisig is not installed
+package python3-dnf-plugin-multisig is not installed
+package pqrpm is not installed</pre>
+      </details>
+
+
+          </section>
+
+    <footer>
+      Generated for Ansible Automation Platform · post-quantum cryptographic discovery
+    </footer>
+    </div>
+  </div>
+
+    <script>
+  (function () {
+    var PAGE_SIZE = 5;
+    var hosts = ["glen", "willow", "cobalt", "pine", "harbor", "slate", "bramble", "drift"];
+    var panels = document.querySelectorAll("[data-panel]");
+    var rows = Array.prototype.slice.call(document.querySelectorAll("[data-host-row]"));
+    var pageStatus = document.getElementById("inventory-page-status");
+    var pagePrev = document.getElementById("inventory-prev");
+    var pageNext = document.getElementById("inventory-next");
+    var pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    var currentPage = 0;
+    var activeHost = hosts[0];
+
+    function indexOf(host) {
+      for (var i = 0; i < hosts.length; i++) {
+        if (hosts[i] === host) return i;
+      }
+      return 0;
+    }
+
+    function fromHash() {
+      var raw = (location.hash || "").replace(/^#/, "");
+      try { return decodeURIComponent(raw); } catch (e) { return raw; }
+    }
+
+    function renderPage() {
+      var start = currentPage * PAGE_SIZE;
+      var end = start + PAGE_SIZE;
+      for (var i = 0; i < rows.length; i++) {
+        if (i >= start && i < end) rows[i].removeAttribute("hidden");
+        else rows[i].setAttribute("hidden", "");
+      }
+      if (pageStatus) {
+        pageStatus.textContent = "Showing " + (start + 1) + "–" + Math.min(end, rows.length) + " of " + rows.length;
+      }
+      if (pagePrev) pagePrev.disabled = currentPage <= 0;
+      if (pageNext) pageNext.disabled = currentPage >= pageCount - 1;
+    }
+
+    function show(host, opts) {
+      opts = opts || {};
+      if (hosts.indexOf(host) === -1) host = hosts[0];
+      activeHost = host;
+      var hostIndex = indexOf(host);
+      if (opts.syncPage !== false) {
+        currentPage = Math.floor(hostIndex / PAGE_SIZE);
+      }
+      renderPage();
+      for (var i = 0; i < panels.length; i++) {
+        if (panels[i].getAttribute("data-panel") === host) panels[i].removeAttribute("hidden");
+        else panels[i].setAttribute("hidden", "");
+      }
+      for (var j = 0; j < rows.length; j++) {
+        if (rows[j].getAttribute("data-host-row") === host) {
+          rows[j].setAttribute("aria-current", "true");
+        } else {
+          rows[j].removeAttribute("aria-current");
+        }
+      }
+      if (history.replaceState) {
+        history.replaceState(null, "", "#" + encodeURIComponent(host));
+      } else {
+        location.hash = encodeURIComponent(host);
+      }
+    }
+
+    document.addEventListener("click", function (event) {
+      var row = event.target.closest("[data-host-row]");
+      if (!row || !row.closest("#inventory-body")) return;
+      show(row.getAttribute("data-host-row"));
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      var row = event.target.closest("[data-host-row]");
+      if (!row || !row.closest("#inventory-body")) return;
+      event.preventDefault();
+      show(row.getAttribute("data-host-row"));
+    });
+
+    if (pagePrev) {
+      pagePrev.addEventListener("click", function () {
+        if (currentPage <= 0) return;
+        currentPage -= 1;
+        renderPage();
+      });
+    }
+    if (pageNext) {
+      pageNext.addEventListener("click", function () {
+        if (currentPage >= pageCount - 1) return;
+        currentPage += 1;
+        renderPage();
+      });
+    }
+
+    window.addEventListener("hashchange", function () {
+      show(fromHash() || hosts[0]);
+    });
+
+    show(fromHash() || hosts[0]);
+  })();
+  </script>
+  </body>
+</html>

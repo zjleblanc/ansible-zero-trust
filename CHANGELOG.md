@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-04 — Attribute PQC report sources in the hero
+
+### Added
+
+- `playbooks/reports/pqc-report.example.html` — anonymized demo copy of the readiness report for sharing without live host data
+
+### Changed
+
+- PQC readiness report hero shows last scan beside the title and credits data collection (`nmartins0611/pqc.ansible`) and visualization (`zjleblanc/ansible-zero-trust` / `pb_pqc_discovery.yml`) instead of host count and fleet risk in the meta line
+
 ## 2026-12-04 — Add single-file PQC readiness HTML report
 
 ### Added

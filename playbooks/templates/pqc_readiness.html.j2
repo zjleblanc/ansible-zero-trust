@@ -126,6 +126,21 @@
     .main { min-width: 0; }
     .wrap { max-width: none; margin: 0; padding: 0; }
     .hero { margin: 0 0 2rem; }
+    .hero-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .hero-title h1 { margin-bottom: 0; }
+    .hero-title .scan-meta {
+      color: var(--gray-50);
+      font-size: 0.9rem;
+      margin: 0;
+      white-space: nowrap;
+      text-align: right;
+    }
     .hero .meta { color: var(--gray-50); font-size: 0.9rem; }
     @media (max-width: 960px) {
       .page {
@@ -564,13 +579,19 @@
     {% endif %}
 
     <header class="hero">
-      <h1>Post-quantum readiness</h1>
-      <p class="meta">
-        {{ _pqc_reports | length }} host{% if _pqc_reports | length != 1 %}s{% endif %} scanned
+      <div class="hero-title">
+        <h1>Post-quantum readiness</h1>
         {% if _pqc_reports | length > 0 %}
-        · latest collection {{ (_pqc_reports | map(attribute='collected_at') | list | sort | last) }}
-        · fleet risk {{ fleet_avg }} / 10
+        <p class="scan-meta">Last scan: {{ (_pqc_reports | map(attribute='collected_at') | list | sort | last) }}</p>
         {% endif %}
+      </div>
+      <p class="meta">
+        Data collection:
+        <a href="https://github.com/nmartins0611/pqc.ansible/tree/main">nmartins0611/pqc.ansible</a>
+      </p>
+      <p class="meta">
+        Data visualization:
+        <a href="https://github.com/zjleblanc/ansible-zero-trust/blob/main/playbooks/pb_pqc_discovery.yml">zjleblanc/ansible-zero-trust · pb_pqc_discovery.yml</a>
       </p>
     </header>
 

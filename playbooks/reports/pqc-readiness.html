@@ -121,6 +121,21 @@
     .main { min-width: 0; }
     .wrap { max-width: none; margin: 0; padding: 0; }
     .hero { margin: 0 0 2rem; }
+    .hero-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .hero-title h1 { margin-bottom: 0; }
+    .hero-title .scan-meta {
+      color: var(--gray-50);
+      font-size: 0.9rem;
+      margin: 0;
+      white-space: nowrap;
+      text-align: right;
+    }
     .hero .meta { color: var(--gray-50); font-size: 0.9rem; }
     @media (max-width: 960px) {
       .page {
@@ -525,14 +540,20 @@
     </aside>
 
     <div class="main wrap">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+
     <header class="hero">
-      <h1>Post-quantum readiness</h1>
+      <div class="hero-title">
+        <h1>Post-quantum readiness</h1>
+        <p class="scan-meta">Last scan: 2026-12-04T14:41:28Z</p>
+      </div>
       <p class="meta">
-        8 hosts scanned
-                · latest collection 2026-12-04T14:41:28Z
-        · fleet risk 4.2 / 10
-              </p>
+        Data collection:
+        <a href="https://github.com/nmartins0611/pqc.ansible/tree/main">nmartins0611/pqc.ansible</a>
+      </p>
+      <p class="meta">
+        Data visualization:
+        <a href="https://github.com/zjleblanc/ansible-zero-trust/blob/main/playbooks/pb_pqc_discovery.yml">zjleblanc/ansible-zero-trust · pb_pqc_discovery.yml</a>
+      </p>
     </header>
 
         <section class="surface" aria-labelledby="overview-heading">
@@ -659,7 +680,7 @@
 </figure>
       </div>
     </section>
-    
+
     <section class="surface" aria-labelledby="inventory-heading">
       <h2 id="inventory-heading">Inventory</h2>
             <table class="inventory">
@@ -839,7 +860,7 @@
       </div>
                 </section>
 
-                                                                                                                
+
     <section class="surface" data-panel="ansible">
       <div class="host-header">
         <div>
@@ -896,7 +917,7 @@
         </article>
       </div>
 
-                                                                
+
             <div class="actions">
         <h3>What to do next</h3>
         <ul>
@@ -904,7 +925,7 @@
                     <li>Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.</li>
                   </ul>
       </div>
-      
+
       <h3 class="section-title">OpenSSL runtime</h3>
       <table class="kv">
         <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)</td></tr>
@@ -929,7 +950,7 @@
           </tr>
                           </tbody>
       </table>
-      
+
       <h4>TLS 1.3 key-exchange groups</h4>
             <div class="tag-list">
                   <span class="tag tag-classical">secp256r1</span>
@@ -952,7 +973,7 @@
                   <span class="tag tag-hybrid">X25519MLKEM768</span>
                   <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
               </div>
-      
+
       <details>
         <summary>KEM algorithms (command output)</summary>
         <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
@@ -1003,7 +1024,7 @@
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">SSH daemon configuration</h3>
                                                       <h4 class="mono">Ciphers</h4>
                     <div class="tag-list">
@@ -1023,7 +1044,7 @@
                     <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
                                                           <h4 class="mono">HostKey</h4>
                     <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
-                        
+
       <h3 class="section-title">Active TLS services</h3>
             <table class="data">
         <thead>
@@ -1055,10 +1076,10 @@
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">System certificates</h3>
             <p class="empty">No certificates found on disk.</p>
-      
+
       <h3 class="section-title">System crypto policy</h3>
             <table class="kv">
         <tr><th scope="row">Profile</th><td class="mono">DEFAULT</td></tr>
@@ -1069,7 +1090,7 @@
                                   </td>
         </tr>
               </table>
-      
+
             <h3 class="section-title">RPM post-quantum verification</h3>
       <table class="kv">
         <tr><th scope="row">RPM version</th><td class="mono">RPM version 4.19.1.1</td></tr>
@@ -1086,10 +1107,10 @@
 package python3-dnf-plugin-multisig is not installed
 package pqrpm is not installed</pre>
       </details>
-            
-                                              
+
+
           </section>
-                                                                                                                
+
     <section class="surface" data-panel="atx" hidden>
       <div class="host-header">
         <div>
@@ -1146,14 +1167,14 @@ package pqrpm is not installed</pre>
         </article>
       </div>
 
-                                                  
+
             <div class="actions">
         <h3>What to do next</h3>
         <ul>
                     <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
                   </ul>
       </div>
-      
+
       <h3 class="section-title">OpenSSL runtime</h3>
       <table class="kv">
         <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)</td></tr>
@@ -1172,7 +1193,7 @@ package pqrpm is not installed</pre>
           </tr>
                           </tbody>
       </table>
-      
+
       <h4>TLS 1.3 key-exchange groups</h4>
             <div class="tag-list">
                   <span class="tag tag-classical">secp256r1</span>
@@ -1195,7 +1216,7 @@ package pqrpm is not installed</pre>
                   <span class="tag tag-hybrid">X25519MLKEM768</span>
                   <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
               </div>
-      
+
       <details>
         <summary>KEM algorithms (command output)</summary>
         <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
@@ -1246,7 +1267,7 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">SSH daemon configuration</h3>
                                                       <h4 class="mono">Ciphers</h4>
                     <div class="tag-list">
@@ -1266,10 +1287,10 @@ package pqrpm is not installed</pre>
                     <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
                                                           <h4 class="mono">HostKey</h4>
                     <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
-                        
+
       <h3 class="section-title">Active TLS services</h3>
             <p class="empty">No listeners on the probed ports.</p>
-      
+
       <h3 class="section-title">System certificates</h3>
             <table class="data">
         <thead>
@@ -1301,14 +1322,14 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">System crypto policy</h3>
             <p class="empty">This operating system does not use crypto-policies.</p>
-      
-      
-                                              
+
+
+
           </section>
-                                                                                                                
+
     <section class="surface" data-panel="htx" hidden>
       <div class="host-header">
         <div>
@@ -1365,14 +1386,14 @@ package pqrpm is not installed</pre>
         </article>
       </div>
 
-                                                  
+
             <div class="actions">
         <h3>What to do next</h3>
         <ul>
                     <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
                   </ul>
       </div>
-      
+
       <h3 class="section-title">OpenSSL runtime</h3>
       <table class="kv">
         <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)</td></tr>
@@ -1391,7 +1412,7 @@ package pqrpm is not installed</pre>
           </tr>
                           </tbody>
       </table>
-      
+
       <h4>TLS 1.3 key-exchange groups</h4>
             <div class="tag-list">
                   <span class="tag tag-classical">secp256r1</span>
@@ -1414,7 +1435,7 @@ package pqrpm is not installed</pre>
                   <span class="tag tag-hybrid">X25519MLKEM768</span>
                   <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
               </div>
-      
+
       <details>
         <summary>KEM algorithms (command output)</summary>
         <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
@@ -1465,7 +1486,7 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">SSH daemon configuration</h3>
                                                       <h4 class="mono">Ciphers</h4>
                     <div class="tag-list">
@@ -1485,10 +1506,10 @@ package pqrpm is not installed</pre>
                     <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
                                                           <h4 class="mono">HostKey</h4>
                     <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
-                        
+
       <h3 class="section-title">Active TLS services</h3>
             <p class="empty">No listeners on the probed ports.</p>
-      
+
       <h3 class="section-title">System certificates</h3>
             <table class="data">
         <thead>
@@ -1520,14 +1541,14 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">System crypto policy</h3>
             <p class="empty">This operating system does not use crypto-policies.</p>
-      
-      
-                                              
+
+
+
           </section>
-                                                                                                                
+
     <section class="surface" data-panel="m-ocp" hidden>
       <div class="host-header">
         <div>
@@ -1584,7 +1605,7 @@ package pqrpm is not installed</pre>
         </article>
       </div>
 
-                                                                              
+
             <div class="actions">
         <h3>What to do next</h3>
         <ul>
@@ -1593,7 +1614,7 @@ package pqrpm is not installed</pre>
                     <li>Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.</li>
                   </ul>
       </div>
-      
+
       <h3 class="section-title">OpenSSL runtime</h3>
       <table class="kv">
         <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.8 25 Aug 2026 (Library: OpenSSL 3.5.8 25 Aug 2026)</td></tr>
@@ -1618,7 +1639,7 @@ package pqrpm is not installed</pre>
           </tr>
                           </tbody>
       </table>
-      
+
       <h4>TLS 1.3 key-exchange groups</h4>
             <div class="tag-list">
                   <span class="tag tag-classical">secp256r1</span>
@@ -1641,7 +1662,7 @@ package pqrpm is not installed</pre>
                   <span class="tag tag-hybrid">X25519MLKEM768</span>
                   <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
               </div>
-      
+
       <details>
         <summary>KEM algorithms (command output)</summary>
         <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
@@ -1692,7 +1713,7 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">SSH daemon configuration</h3>
                                                       <h4 class="mono">Ciphers</h4>
                     <div class="tag-list">
@@ -1712,13 +1733,13 @@ package pqrpm is not installed</pre>
                     <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
                                                           <h4 class="mono">HostKey</h4>
                     <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
-                        
+
       <h3 class="section-title">Active TLS services</h3>
             <p class="empty">No listeners on the probed ports.</p>
-      
+
       <h3 class="section-title">System certificates</h3>
             <p class="empty">No certificates found on disk.</p>
-      
+
       <h3 class="section-title">System crypto policy</h3>
             <table class="kv">
         <tr><th scope="row">Profile</th><td class="mono">DEFAULT</td></tr>
@@ -1731,7 +1752,7 @@ FIPS mode is disabled.</span>
                       </td>
         </tr>
               </table>
-      
+
             <h3 class="section-title">RPM post-quantum verification</h3>
       <table class="kv">
         <tr><th scope="row">RPM version</th><td class="mono">RPM version 4.16.1.3</td></tr>
@@ -1748,10 +1769,10 @@ FIPS mode is disabled.</span>
 package python3-dnf-plugin-multisig is not installed
 package pqrpm is not installed</pre>
       </details>
-            
-                                              
+
+
           </section>
-                                                                                                                
+
     <section class="surface" data-panel="openflake" hidden>
       <div class="host-header">
         <div>
@@ -1808,7 +1829,7 @@ package pqrpm is not installed</pre>
         </article>
       </div>
 
-                                                                                                          
+
             <div class="actions">
         <h3>What to do next</h3>
         <ul>
@@ -1819,7 +1840,7 @@ package pqrpm is not installed</pre>
                     <li>Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.</li>
                   </ul>
       </div>
-      
+
       <h3 class="section-title">OpenSSL runtime</h3>
       <table class="kv">
         <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.2.2 4 Jun 2024 (Library: OpenSSL 3.2.2 4 Jun 2024)</td></tr>
@@ -1844,10 +1865,10 @@ package pqrpm is not installed</pre>
           </tr>
                           </tbody>
       </table>
-      
+
       <h4>TLS 1.3 key-exchange groups</h4>
             <p class="empty">Groups command failed (rc 1).</p>
-      
+
       <details>
         <summary>KEM algorithms (command output)</summary>
         <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
@@ -1891,7 +1912,7 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">SSH daemon configuration</h3>
                                                       <h4 class="mono">Ciphers</h4>
                     <div class="tag-list">
@@ -1911,7 +1932,7 @@ package pqrpm is not installed</pre>
                     <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
                                                           <h4 class="mono">HostKey</h4>
                     <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
-                        
+
       <h3 class="section-title">Active TLS services</h3>
             <table class="data">
         <thead>
@@ -1935,10 +1956,10 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">System certificates</h3>
             <p class="empty">No certificates found on disk.</p>
-      
+
       <h3 class="section-title">System crypto policy</h3>
             <table class="kv">
         <tr><th scope="row">Profile</th><td class="mono">DEFAULT</td></tr>
@@ -1949,7 +1970,7 @@ package pqrpm is not installed</pre>
                                   </td>
         </tr>
               </table>
-      
+
             <h3 class="section-title">RPM post-quantum verification</h3>
       <table class="kv">
         <tr><th scope="row">RPM version</th><td class="mono">RPM version 4.19.1.1</td></tr>
@@ -1966,10 +1987,10 @@ package pqrpm is not installed</pre>
 package python3-dnf-plugin-multisig is not installed
 package pqrpm is not installed</pre>
       </details>
-            
-                                              
+
+
           </section>
-                                                                                                                
+
     <section class="surface" data-panel="postgres" hidden>
       <div class="host-header">
         <div>
@@ -2026,7 +2047,7 @@ package pqrpm is not installed</pre>
         </article>
       </div>
 
-                                                                              
+
             <div class="actions">
         <h3>What to do next</h3>
         <ul>
@@ -2035,7 +2056,7 @@ package pqrpm is not installed</pre>
                     <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
                   </ul>
       </div>
-      
+
       <h3 class="section-title">OpenSSL runtime</h3>
       <table class="kv">
         <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)</td></tr>
@@ -2044,10 +2065,10 @@ package pqrpm is not installed</pre>
 
       <h4>Packages</h4>
             <p class="empty">No OpenSSL packages recorded.</p>
-      
+
       <h4>TLS 1.3 key-exchange groups</h4>
             <p class="empty">Groups command failed (rc 1).</p>
-      
+
       <details>
         <summary>KEM algorithms (command output)</summary>
         <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default</pre>
@@ -2088,7 +2109,7 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">SSH daemon configuration</h3>
                                                       <h4 class="mono">Ciphers</h4>
                     <div class="tag-list">
@@ -2108,7 +2129,7 @@ package pqrpm is not installed</pre>
                     <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
                                                           <h4 class="mono">HostKey</h4>
                     <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
-                        
+
       <h3 class="section-title">Active TLS services</h3>
             <table class="data">
         <thead>
@@ -2132,7 +2153,7 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">System certificates</h3>
             <table class="data">
         <thead>
@@ -2164,14 +2185,14 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">System crypto policy</h3>
             <p class="empty">This operating system does not use crypto-policies.</p>
-      
-      
-                                              
+
+
+
           </section>
-                                                                                                                
+
     <section class="surface" data-panel="raspi" hidden>
       <div class="host-header">
         <div>
@@ -2228,14 +2249,14 @@ package pqrpm is not installed</pre>
         </article>
       </div>
 
-                                                  
+
             <div class="actions">
         <h3>What to do next</h3>
         <ul>
                     <li>Plan certificate and SSH host-key migration separately from key exchange; classical identities remain an authentication concern.</li>
                   </ul>
       </div>
-      
+
       <h3 class="section-title">OpenSSL runtime</h3>
       <table class="kv">
         <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)</td></tr>
@@ -2254,7 +2275,7 @@ package pqrpm is not installed</pre>
           </tr>
                           </tbody>
       </table>
-      
+
       <h4>TLS 1.3 key-exchange groups</h4>
             <div class="tag-list">
                   <span class="tag tag-classical">secp256r1</span>
@@ -2277,7 +2298,7 @@ package pqrpm is not installed</pre>
                   <span class="tag tag-hybrid">X25519MLKEM768</span>
                   <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
               </div>
-      
+
       <details>
         <summary>KEM algorithms (command output)</summary>
         <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
@@ -2328,7 +2349,7 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">SSH daemon configuration</h3>
                                                       <h4 class="mono">Ciphers</h4>
                     <div class="tag-list">
@@ -2348,10 +2369,10 @@ package pqrpm is not installed</pre>
                     <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
                                                           <h4 class="mono">HostKey</h4>
                     <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
-                        
+
       <h3 class="section-title">Active TLS services</h3>
             <p class="empty">No listeners on the probed ports.</p>
-      
+
       <h3 class="section-title">System certificates</h3>
             <table class="data">
         <thead>
@@ -2375,14 +2396,14 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">System crypto policy</h3>
             <p class="empty">This operating system does not use crypto-policies.</p>
-      
-      
-                                              
+
+
+
           </section>
-                                                                                                                
+
     <section class="surface" data-panel="vault" hidden>
       <div class="host-header">
         <div>
@@ -2439,7 +2460,7 @@ package pqrpm is not installed</pre>
         </article>
       </div>
 
-                                                                
+
             <div class="actions">
         <h3>What to do next</h3>
         <ul>
@@ -2447,7 +2468,7 @@ package pqrpm is not installed</pre>
                     <li>Post-quantum RPM verification packages (pqrpm / dnf-plugin-multisig) are not installed.</li>
                   </ul>
       </div>
-      
+
       <h3 class="section-title">OpenSSL runtime</h3>
       <table class="kv">
         <tr><th scope="row">Version</th><td class="mono">OpenSSL 3.5.8 25 Aug 2026 (Library: OpenSSL 3.5.8 25 Aug 2026)</td></tr>
@@ -2472,7 +2493,7 @@ package pqrpm is not installed</pre>
           </tr>
                           </tbody>
       </table>
-      
+
       <h4>TLS 1.3 key-exchange groups</h4>
             <div class="tag-list">
                   <span class="tag tag-classical">secp256r1</span>
@@ -2495,7 +2516,7 @@ package pqrpm is not installed</pre>
                   <span class="tag tag-hybrid">X25519MLKEM768</span>
                   <span class="tag tag-hybrid">SecP384r1MLKEM1024</span>
               </div>
-      
+
       <details>
         <summary>KEM algorithms (command output)</summary>
         <pre>{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
@@ -2546,7 +2567,7 @@ package pqrpm is not installed</pre>
           </tr>
                 </tbody>
       </table>
-      
+
       <h3 class="section-title">SSH daemon configuration</h3>
                                                       <h4 class="mono">Ciphers</h4>
                     <div class="tag-list">
@@ -2566,13 +2587,13 @@ package pqrpm is not installed</pre>
                     <p class="mono">/etc/ssh/ssh_host_ecdsa_key</p>
                                                           <h4 class="mono">HostKey</h4>
                     <p class="mono">/etc/ssh/ssh_host_ed25519_key</p>
-                        
+
       <h3 class="section-title">Active TLS services</h3>
             <p class="empty">No listeners on the probed ports.</p>
-      
+
       <h3 class="section-title">System certificates</h3>
             <p class="empty">No certificates found on disk.</p>
-      
+
       <h3 class="section-title">System crypto policy</h3>
             <table class="kv">
         <tr><th scope="row">Profile</th><td class="mono">DEFAULT</td></tr>
@@ -2583,7 +2604,7 @@ package pqrpm is not installed</pre>
                                   </td>
         </tr>
               </table>
-      
+
             <h3 class="section-title">RPM post-quantum verification</h3>
       <table class="kv">
         <tr><th scope="row">RPM version</th><td class="mono">RPM version 4.19.1.1</td></tr>
@@ -2600,10 +2621,10 @@ package pqrpm is not installed</pre>
 package python3-dnf-plugin-multisig is not installed
 package pqrpm is not installed</pre>
       </details>
-            
-                                              
+
+
           </section>
-    
+
     <footer>
       Generated for Ansible Automation Platform · post-quantum cryptographic discovery
     </footer>
