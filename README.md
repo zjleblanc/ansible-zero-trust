@@ -15,21 +15,26 @@
 
 ### PQC discovery report
 
-Runs `pqc.ansible.crypto_posture_snapshot` against the inventory and writes a single static HTML readiness report to [`playbooks/reports/pqc-readiness.html`](playbooks/reports/pqc-readiness.html).
+Runs the same scan → CBOM → multi-profile qualification flow as `pqc.ansible.discover_and_qualify`, using collection roles/modules/templates. Requires `pqc.ansible` on `collections_path` (this repo uses `./collections`).
 
-Templates and helpers:
+`pqc.ansible` 1.0.0’s `qualify_profile` resolves profile ids via `__file__` inside Ansible’s module zip, which does not ship `profiles/`. This playbook passes absolute profile YAML paths to avoid that bug until a fixed collection release.
 
-| Content | View Details |
+From the repository root it writes under [`playbooks/reports/`](playbooks/reports/) (gitignored):
+
+| Output | Path |
 | --- | --- |
-| Report template | [`pqc_readiness.html.j2`](playbooks/templates/pqc_readiness.html.j2) |
-| Assessment macros | [`pqc_macros.j2`](playbooks/templates/pqc_macros.j2) |
-| `pqc_crypto_reports` filter | [`filter_plugins/common.py`](playbooks/filter_plugins/common.py) |
+| Fleet HTML | `playbooks/reports/profile-report.html` |
+| Fleet JSON | `playbooks/reports/profile-report.json` |
+| Per-host CBOMs | `playbooks/reports/<host>.cbom.json` |
+| Per-profile decisions | `playbooks/reports/profiles/<profile>/<host>.json` |
 
 Example:
 
 ```bash
 ansible-playbook playbooks/pb_pqc_discovery.yml -i inventory/pqc.local.yml
 ```
+
+Optional extra vars: `-e pqc_profiles=nist-ir-8547,bsi-tr-02102-1`, `-e pqc_as_of=2036-01-01`, `-e pqc_report_dir=/path`.
 
 ## Collection
 

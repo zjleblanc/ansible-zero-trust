@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-07 — Route PQC discovery through pqc.ansible profile reports
+
+### Changed
+
+- `pb_pqc_discovery.yml` runs the collection scan → CBOM → multi-profile qualification flow and writes fleet reports to `playbooks/reports/profile-report.html` / `.json` instead of a custom readiness dashboard
+- Qualifies against absolute `profiles/*.yml` paths so `qualify_profile` works around a `pqc.ansible` 1.0.0 bug (`collection_root()` points inside the module zip, which omits `profiles/`)
+- README documents the new report paths, the collection bug workaround, and optional `pqc_profiles` / `pqc_as_of` / `pqc_report_dir` overrides
+
+### Removed
+
+- Custom `pqc_readiness.html.j2`, `pqc_macros.j2`, and `pqc_crypto_reports` filter plugin
+- Stale `pqc-readiness.html` and `pqc-report.example.html` generated copies
+- `ansible.cfg` `filter_plugins` path (no longer needed)
+
 ## 2026-12-04 — Attribute PQC report sources in the hero
 
 ### Added
