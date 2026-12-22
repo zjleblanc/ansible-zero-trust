@@ -9,7 +9,7 @@
     spire_secure_logging: true
 
   tasks:
-    - name: 1. Check /run/spire/sockets mount inside EE
+    - name: Check /run/spire/sockets mount inside EE
       ansible.builtin.command: ls -la /run/spire/sockets/
       register: socket_dir
       changed_when: false
@@ -18,12 +18,12 @@
       ansible.builtin.debug:
         var: socket_dir.stdout_lines
 
-    - name: 2. Verify spire-agent binary is available in EE
+    - name: Verify spire-agent binary is available in EE
       ansible.builtin.command: "which {{ spire_bin }}"
       register: spire_which
       changed_when: false
 
-    - name: 3. Fetch JWT SVID from SPIRE Agent
+    - name: Fetch JWT SVID from SPIRE Agent
       ansible.builtin.command:
         cmd: >
           {{ spire_bin }} api fetch jwt
@@ -34,13 +34,31 @@
       changed_when: false
       no_log: "{{ spire_secure_logging }}"
 
-    - name: 4. Parse JWT metadata (without logging the raw token)
+    - name: Parse JWT metadata (without logging the raw token)
       ansible.builtin.set_fact:
         spire_svid_info: "{{ (spire_jwt_raw.stdout | from_json)[0].svids[0] }}"
       no_log: "{{ spire_secure_logging }}"
 
-    - name: 5. Confirm JWT was fetched
+    - name: Decode JWT claims from SVID payload
+      ansible.builtin.set_fact:
+        spire_jwt_claims: >-
+          {{
+            (
+              (
+                (spire_svid_info.svid | split('.'))[1]
+                | replace('-', '+')
+                | replace('_', '/')
+                ~ '=='
+              )
+              | b64decode
+              | from_json
+            )
+          }}
+      no_log: "{{ spire_secure_logging }}"
+
+    - name: Confirm JWT was fetched
       ansible.builtin.debug:
         msg:
-          - "SPIFFE ID: {{ spire_svid_info.spiffe_id }}"
-          - "Token length: {{ spire_svid_info.svid | length }} chars"
+          spiffe_id: "{{ spire_svid_info.spiffe_id }}"
+          token_length: "{{ spire_svid_info.svid | length }}"
+          claims: "{{ spire_jwt_claims }}"

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 — Log decoded JWT claims in SPIRE demo playbook
+
+### Changed
+
+- `pb_demo_spire.yml` decodes the JWT SVID payload and includes claims in the metadata debug output alongside SPIFFE ID and token length
+- Dropped numeric prefixes from task names
+
 ## 2026-12-21 — Add SPIRE EE socket and JWT SVID demo playbook
 
 ### Added
