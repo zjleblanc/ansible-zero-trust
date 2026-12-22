@@ -1,0 +1,45 @@
+---
+- name: Verify SPIRE socket and fetch JWT
+  hosts: localhost
+  gather_facts: false
+  vars:
+    spire_socket: /run/spire/sockets/agent.sock
+    spire_bin: spire-agent
+    jwt_audience: urn:vault
+
+  tasks:
+    - name: 1. Check /run/spire/sockets mount inside EE
+      ansible.builtin.command: ls -la /run/spire/sockets/
+      register: socket_dir
+      changed_when: false
+
+    - name: Print socket directory contents
+      ansible.builtin.debug:
+        var: socket_dir.stdout_lines
+
+    - name: 2. Verify spire-agent binary is available in EE
+      ansible.builtin.command: "which {{ spire_bin }}"
+      register: spire_which
+      changed_when: false
+
+    - name: 3. Fetch JWT SVID from SPIRE Agent
+      ansible.builtin.command:
+        cmd: >
+          {{ spire_bin }} api fetch jwt
+          -socketPath {{ spire_socket }}
+          -audience {{ jwt_audience }}
+          -output json
+      register: spire_jwt_raw
+      changed_when: false
+      no_log: true
+
+    - name: 4. Parse JWT metadata (without logging the raw token)
+      ansible.builtin.set_fact:
+        spire_svid_info: "{{ (spire_jwt_raw.stdout | from_json)[0].svids[0] }}"
+      no_log: true
+
+    - name: 5. Confirm JWT was fetched
+      ansible.builtin.debug:
+        msg:
+          - "SPIFFE ID: {{ spire_svid_info.spiffe_id }}"
+          - "Token length: {{ spire_svid_info.svid | length }} chars"

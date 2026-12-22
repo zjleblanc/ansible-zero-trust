@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 — Add SPIRE EE socket and JWT SVID demo playbook
+
+### Added
+
+- `pb_demo_spire.yml` verifies the SPIRE agent socket and binary inside an execution environment, fetches a JWT SVID for the Vault audience, and prints SPIFFE ID plus token length without logging the raw token
+
 ## 2026-12-07 — Route PQC discovery through pqc.ansible profile reports
 
 ### Changed
