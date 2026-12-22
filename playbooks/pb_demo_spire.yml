@@ -6,6 +6,7 @@
     spire_socket: /run/spire/sockets/agent.sock
     spire_bin: spire-agent
     jwt_audience: urn:vault
+    spire_secure_logging: true
 
   tasks:
     - name: 1. Check /run/spire/sockets mount inside EE
@@ -31,12 +32,12 @@
           -output json
       register: spire_jwt_raw
       changed_when: false
-      no_log: true
+      no_log: "{{ spire_secure_logging }}"
 
     - name: 4. Parse JWT metadata (without logging the raw token)
       ansible.builtin.set_fact:
         spire_svid_info: "{{ (spire_jwt_raw.stdout | from_json)[0].svids[0] }}"
-      no_log: true
+      no_log: "{{ spire_secure_logging }}"
 
     - name: 5. Confirm JWT was fetched
       ansible.builtin.debug:
